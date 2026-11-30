@@ -1,0 +1,56 @@
+{
+ "metadata": {
+  "dbt_version": "1.9.4"
+ },
+ "results": [
+  {
+   "unique_id": "model.jaffle_shop.stg_customers",
+   "status": "success",
+   "execution_time": 1.2,
+   "adapter_response": {
+    "rows_affected": 340563
+   }
+  },
+  {
+   "unique_id": "model.jaffle_shop.stg_orders",
+   "status": "success",
+   "execution_time": 42.5,
+   "adapter_response": {
+    "rows_affected": 159176
+   }
+  },
+  {
+   "unique_id": "model.jaffle_shop.stg_payments",
+   "status": "success",
+   "execution_time": 18.1,
+   "adapter_response": {
+    "rows_affected": 415002
+   }
+  },
+  {
+   "unique_id": "model.jaffle_shop.dim_customers",
+   "status": "success",
+   "execution_time": 96.4,
+   "adapter_response": {
+    "rows_affected": 683554
+   }
+  },
+  {
+   "unique_id": "model.jaffle_shop.fct_orders",
+   "status": "success",
+   "execution_time": 211.7,
+   "adapter_response": {
+    "rows_affected": 51631
+   }
+  },
+  {
+   "unique_id": "model.jaffle_shop.fct_revenue_daily",
+   "status": "success",
+   "execution_time": 64.3,
+   "adapter_response": {
+    "rows_affected": 76954
+   }
+  }
+ ],
+ "elapsed_time": 434.2
+}
