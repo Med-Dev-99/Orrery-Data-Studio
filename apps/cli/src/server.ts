@@ -73,7 +73,7 @@ export async function startServer(opts: ServerOptions): Promise<void> {
         const abort = new AbortController();
         req.on("close", () => abort.abort());
         try {
-          const { designArchitecture } = await import("@preflight/agent");
+          const { designArchitecture } = await import("@orrery/agent");
           await designArchitecture(body.requirements, { effort: (body.effort as never) ?? "high", runs: Math.min(30, Math.max(2, body.runs ?? 10)), signal: abort.signal, onEvent: send });
         } catch (e) {
           send({ type: "error", message: e instanceof Error ? e.message : String(e) });
@@ -99,5 +99,5 @@ export async function startServer(opts: ServerOptions): Promise<void> {
   });
   await new Promise<void>((ok) => server.listen(opts.port, opts.host, ok));
   const base = `http://${opts.host}:${opts.port}`;
-  process.stderr.write(`${c.bold("Preflight studio")} → ${c.cyan(`${base}/studio`)}  ${c.dim(`(home page: ${base}/)`)}${hasWeb ? "" : c.yellow("  (web app not built: npm run build:web)")}\n`);
+  process.stderr.write(`${c.bold("Orrery studio")} → ${c.cyan(`${base}/studio`)}  ${c.dim(`(home page: ${base}/)`)}${hasWeb ? "" : c.yellow("  (web app not built: npm run build:web)")}\n`);
 }
