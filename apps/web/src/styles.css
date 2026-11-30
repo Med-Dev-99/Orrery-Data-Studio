@@ -1,0 +1,498 @@
+@import "tailwindcss";
+
+/* Dark mode follows the data-theme attribute on <html> (see theme.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ design tokens
+ * Identity: an engineering instrument, not a chat app. Warm paper and graphite neutrals, ink for actions,
+ * one signal orange used sparingly (brand, the main action, selection). Health colours carry meaning only.
+ */
+:root {
+  --background: #f3f2ee;
+  --surface: #fdfcfa;
+  --surface-2: #f0eee9;
+  --surface-3: #e6e3dc;
+  --foreground: #1b1a17;
+  --muted-foreground: #57554e;
+  --subtle-foreground: #8a877e;
+  --border: #e2dfd7;
+  --border-strong: #cdc9be;
+  --input: #ffffff;
+  /* Ink: primary buttons and selected chips. */
+  --primary: #1b1a17;
+  --primary-hover: #34332e;
+  --primary-foreground: #fafaf7;
+  --primary-soft: #e9e7e1;
+  /* Signal orange: brand and the one action that matters on a screen. */
+  --accent: #e4531b;
+  --accent-hover: #cc4612;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fbe9e0;
+  --ring: #e4531b;
+  --ok: #1d8a4c;
+  --warn: #c58a00;
+  --bad: #d43c3c;
+  --down: #7a1f1f;
+  --idle: #a6a297;
+  --edge: #bab5aa;
+  --edge-flow: #6e6b62;
+  --edge-uses: #d0ccc2;
+  --grid: #d6d2c8;
+  --host-bg: color-mix(in srgb, #1b1a17 2.5%, transparent);
+  --host-border: #cbc6ba;
+  --minimap-mask: rgb(243 242 238 / 0.72);
+  --shadow-node: 0 1px 0 rgb(27 26 23 / 0.04), 0 1px 3px rgb(27 26 23 / 0.07);
+  --shadow-pop: 0 18px 40px -16px rgb(27 26 23 / 0.28), 0 4px 10px -4px rgb(27 26 23 / 0.1);
+  --note-yellow: #fbefb4;
+  --note-blue: #d9e8fb;
+  --note-green: #d8f0dc;
+  --note-pink: #f9dbe2;
+  --note-gray: #ebe9e3;
+  --note-ink: #2a2822;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #0f0f0e;
+  --surface: #161615;
+  --surface-2: #1d1d1b;
+  --surface-3: #272725;
+  --foreground: #edebe5;
+  --muted-foreground: #a6a39b;
+  --subtle-foreground: #75736c;
+  --border: #2a2927;
+  --border-strong: #3b3a36;
+  --input: #121211;
+  --primary: #edebe5;
+  --primary-hover: #ffffff;
+  --primary-foreground: #121211;
+  --primary-soft: #2a2927;
+  --accent: #ff6a2c;
+  --accent-hover: #ff8250;
+  --accent-foreground: #140a05;
+  --accent-soft: #3a1d10;
+  --ring: #ff6a2c;
+  --ok: #3cc27a;
+  --warn: #e6b33b;
+  --bad: #f0605c;
+  --down: #f4a3a1;
+  --idle: #57554f;
+  --edge: #46453f;
+  --edge-flow: #a6a39b;
+  --edge-uses: #3b3a36;
+  --grid: #252523;
+  --host-bg: color-mix(in srgb, #edebe5 2.5%, transparent);
+  --host-border: #3a3935;
+  --minimap-mask: rgb(15 15 14 / 0.72);
+  --shadow-node: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.015);
+  --shadow-pop: 0 20px 44px -14px rgb(0 0 0 / 0.75), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+  --note-yellow: #3d3517;
+  --note-blue: #1b2c40;
+  --note-green: #1b3323;
+  --note-pink: #3d1d26;
+  --note-gray: #2a2927;
+  --note-ink: #ece8dc;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted-foreground);
+  --color-subtle: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-down: var(--down);
+  --color-idle: var(--idle);
+  --shadow-node: var(--shadow-node);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 13px;
+    margin: 0;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  code,
+  kbd,
+  pre {
+    @apply font-mono;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility focus-ring {
+  outline: 2px solid transparent;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+/* Small mono label used for section eyebrows and instrument readouts. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--subtle-foreground);
+}
+
+/* ------------------------------------------------------------------ React Flow */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 8px;
+  --xy-handle-background-color: var(--surface);
+  --xy-handle-border-color: var(--border-strong);
+  --xy-selection-background-color: color-mix(in srgb, var(--accent) 7%, transparent);
+  --xy-selection-border: 1px dashed var(--ring);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--muted-foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: var(--minimap-mask);
+  --xy-connectionline-stroke-default: var(--accent);
+  --xy-connectionline-stroke-width-default: 1.5;
+}
+.react-flow__node-component,
+.react-flow__node-host,
+.react-flow__node-note {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border-width: 1.5px;
+  transition:
+    transform 0.12s,
+    background-color 0.12s;
+}
+.react-flow__handle:hover {
+  transform: scale(1.35);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.react-flow__handle.port-errors {
+  border-color: var(--bad);
+}
+.react-flow__handle.port-late {
+  border-color: var(--warn);
+}
+.react-flow__controls {
+  box-shadow: var(--shadow-node);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.react-flow__controls-button {
+  border-bottom: 1px solid var(--border);
+}
+.react-flow__minimap {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-node);
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--ring) !important;
+}
+.react-flow__resize-control.handle {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+}
+
+/* ------------------------------------------------------------------ small pieces */
+.spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+  vertical-align: -2px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chart .grid line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.chart .grid text,
+.chart text {
+  fill: var(--subtle-foreground);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+/* cmdk */
+[cmdk-group-heading] {
+  @apply px-2 pt-2 pb-1 font-mono text-[10.5px] font-medium tracking-wider text-subtle uppercase;
+}
+[cmdk-item][data-selected="true"] {
+  @apply bg-surface-2 text-foreground;
+}
+[cmdk-item][data-disabled="true"] {
+  @apply opacity-50;
+}
+
+/* ------------------------------------------------------------------ motion */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes belt {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes rail {
+  to {
+    background-position: 14px 0;
+  }
+}
+.belt-rail {
+  background-image: repeating-linear-gradient(90deg, var(--border-strong) 0 2px, transparent 2px 14px);
+  border-block: 1px solid var(--border);
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes bank {
+  0%,
+  100% {
+    transform: rotate(-5deg) translateY(1.5px);
+  }
+  50% {
+    transform: rotate(6deg) translateY(-1.5px);
+  }
+}
+@keyframes pulse-ring {
+  0%,
+  8% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent);
+  }
+  30% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes travel {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.template-card:hover .flow-edge,
+.template-card:focus-visible .flow-edge {
+  stroke: var(--accent);
+  stroke-dasharray: 12 10;
+  animation: flow 0.9s linear infinite;
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes runway {
+  to {
+    background-position: 0 36px;
+  }
+}
+@keyframes runway-center {
+  to {
+    background-position: 0 64px;
+  }
+}
+@keyframes rabbit {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0.2;
+  }
+}
+.runway-lights {
+  background-image: radial-gradient(circle, currentColor 0 3.4px, transparent 4.4px);
+  background-size: 16px 36px;
+  animation: runway 0.55s linear infinite;
+}
+.runway-center {
+  background-image: linear-gradient(to bottom, currentColor 0 48%, transparent 48%);
+  background-size: 100% 64px;
+  animation: runway-center 0.55s linear infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Paper texture for the canvas and landing hero: a faint engineering grid. */
+.blueprint {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--grid) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--grid) 55%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes alarm {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+@keyframes fixflash {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent);
+  }
+  70% {
+    opacity: 0.8;
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes readout-flash {
+  0% {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
