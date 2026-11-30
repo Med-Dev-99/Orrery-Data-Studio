@@ -1,5 +1,5 @@
 import dagre from "@dagrejs/dagre";
-import { resolveTypeRef, type ArchitectureSpec } from "@preflight/core";
+import { resolveTypeRef, type ArchitectureSpec } from "@orrery/core";
 
 import { HOST_EMPTY, HOST_HEADER, HOST_PAD, NODE_H, NODE_W } from "./dims";
 
