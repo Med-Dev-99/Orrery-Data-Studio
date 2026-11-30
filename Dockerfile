@@ -28,8 +28,16 @@ RUN npm run build:web \
 
 # ---------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runtime
+# The commit this image was built from: reported by /api/health and checked by the deploy gateway.
+ARG GIT_SHA=dev
+LABEL org.opencontainers.image.title="Orrery Data Studio" \
+      org.opencontainers.image.description="Data-architecture simulator: studio, CLI and MCP server" \
+      org.opencontainers.image.source="https://github.com/Med-Dev-99/Orrery-Data-Studio" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.revision="${GIT_SHA}"
 ENV NODE_ENV=production \
-    ORRERY_PORT=4173
+    ORRERY_PORT=4173 \
+    ORRERY_REVISION=${GIT_SHA}
 # The CLI runs TypeScript directly (no Node build step); tsx is the only dev tool kept, pinned to the lockfile version.
 RUN --mount=type=cache,target=/root/.npm npm install -g tsx@4.23.15 --no-audit --no-fund
 WORKDIR /app
