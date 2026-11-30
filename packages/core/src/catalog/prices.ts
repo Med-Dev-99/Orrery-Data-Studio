@@ -80,7 +80,7 @@ const ENTRIES: PriceEntry[] = [
   p("aws.transfer.internet.gb", 0.09, "GB", "Internet egress (first 10 TB/month)", "AWS public pricing", "high"),
 
   // ======================================================================== vendor products (presets)
-  p("included", 0, "-", "Included in another line item of the same product", "Preflight convention", "high"),
+  p("included", 0, "-", "Included in another line item of the same product", "Orrery convention", "high"),
   // ---- Streams, queues & buses
   p("aws.msk.serverless.cluster_hour", 0.75, "cluster-hour", "MSK Serverless cluster", "AWS public pricing", "medium"),
   p("aws.msk.serverless.partition_hour", 0.0015, "partition-hour", "MSK Serverless partition", "AWS public pricing", "medium"),
@@ -208,8 +208,8 @@ const ENTRIES: PriceEntry[] = [
   p("aws.kms.per_million", 3.0, "1M requests", "AWS KMS cryptographic requests ($0.03 per 10,000); data-key caching lowers this a lot", "AWS public pricing", "high"),
   p("aws.ebs.gp3.gb_month", 0.08, "GB-month", "EBS gp3 volume storage (self-managed brokers and databases)", "AWS public pricing", "high"),
   p("aws.ec2.r6g_large.hour", 0.1008, "instance-hour", "EC2 r6g.large (2 vCPU, 16 GiB), typical self-managed search/database node", "AWS public pricing", "high"),
-  p("confluent.storage.gb_month_replicated", 0.0333, "GB-month", "Confluent Cloud storage per replicated GB (Confluent bills logical bytes; Preflight counts RF copies, so $0.10/3)", "Vendor pricing page (derived)", "low"),
-  p("warpstream.storage.gb_month_replicated", 0.00767, "GB-month", "S3 Standard per replicated GB (WarpStream keeps one copy in your bucket; Preflight counts RF copies, so $0.023/3)", "AWS public pricing (derived)", "medium"),
+  p("confluent.storage.gb_month_replicated", 0.0333, "GB-month", "Confluent Cloud storage per replicated GB (Confluent bills logical bytes; Orrery counts RF copies, so $0.10/3)", "Vendor pricing page (derived)", "low"),
+  p("warpstream.storage.gb_month_replicated", 0.00767, "GB-month", "S3 Standard per replicated GB (WarpStream keeps one copy in your bucket; Orrery counts RF copies, so $0.023/3)", "AWS public pricing (derived)", "medium"),
   p("databricks.jobs.m5_xlarge.hour", 0.2955, "executor-hour", "Databricks classic Jobs on m5.xlarge: EC2 + 0.69 DBU/h (derived, indicative)", "Databricks list price (derived)", "low"),
   p("azure.stream_analytics.su_hour", 0.11, "SU-hour", "Azure Stream Analytics streaming unit", "Azure public pricing", "medium"),
   p("gcp.spanner.node_hour", 0.9, "node-hour", "Spanner regional node (Standard edition)", "GCP public pricing", "medium"),
@@ -218,7 +218,7 @@ const ENTRIES: PriceEntry[] = [
   p("azure.loganalytics.gb", 2.3, "GB", "Azure Monitor Log Analytics analytics logs, pay-as-you-go", "Azure public pricing", "medium"),
   p("gcp.dlp.inspect.gb", 1.0, "GB inspected", "Sensitive Data Protection (DLP) content inspection (indicative)", "GCP public pricing", "low"),
   // ---- Self-hosting: labour, load balancers, CDN, backups, S3-compatible destinations
-  p("labour.hour", 0, "hour", "Ops labour per hour (0 = not counted; set settings.labourRate to include hands-on work in the TCO)", "Preflight convention", "high", NOV26),
+  p("labour.hour", 0, "hour", "Ops labour per hour (0 = not counted; set settings.labourRate to include hands-on work in the TCO)", "Orrery convention", "high", NOV26),
   p("hetzner.lb11.month", eurUsd(7.49), "LB-month", "Hetzner Load Balancer LB11 (5 services, 25 targets)", "hetzner.com/cloud/load-balancer (EUR 7.49)", "medium", NOV26),
   p("hetzner.lb21.month", eurUsd(21.49), "LB-month", "Hetzner Load Balancer LB21 (15 services, 75 targets)", "hetzner.com/cloud/load-balancer (EUR 21.49)", "medium", NOV26),
   p("hetzner.lb31.month", eurUsd(42.99), "LB-month", "Hetzner Load Balancer LB31 (30 services, 150 targets)", "hetzner.com/cloud/load-balancer (EUR 42.99)", "medium", NOV26),
