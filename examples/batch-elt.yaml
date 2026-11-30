@@ -1,0 +1,175 @@
+# The modern batch data stack: SaaS + database → ELT → warehouse → dbt → dashboards + reverse ETL.
+# Try:  preflight review examples/batch-elt.yaml   and   preflight optimize examples/batch-elt.yaml
+version: 1
+name: batch-elt
+description: Salesforce and the product database land in Snowflake hourly; dbt builds marts nightly for 06:00 executive dashboards.
+owner: analytics-engineering
+settings:
+  currency: USD
+  region: us-east-1
+
+components:
+  salesforce:
+    type: salesforce
+    label: Salesforce
+    params:
+      changesPerDay: 3M
+      recordSize: 3KB
+    data:
+      classification: pii
+
+  app_db:
+    type: postgres.wal
+    label: Product database
+    params:
+      rate: 1.5k/s
+      recordSize: 600B
+
+  sf_sync:
+    type: fivetran
+    label: Salesforce sync
+    params:
+      syncEvery: 1h
+      apiRateLimit: 25/s
+      pageSize: 200
+      activeRows: 2M
+
+  db_sync:
+    type: fivetran
+    label: Database sync
+    params:
+      syncEvery: 1h
+      apiRateLimit: 0
+      rowsPerSec: 20k/s
+      activeRows: 15M
+
+  raw:
+    type: snowflake.tables
+    label: Raw tables
+    params:
+      platform: snowflake
+      initialSize: 3TB
+
+  transform_wh:
+    type: snowflake.enterprise
+    label: Transform warehouse
+    params:
+      size: L
+      autoSuspend: 10m
+
+  bi_wh:
+    type: snowflake.enterprise
+    label: BI warehouse
+    params:
+      size: M
+      maxClusters: 2
+      autoSuspend: 10m
+
+  airflow:
+    type: aws.mwaa
+    label: Airflow
+    params:
+      slots: 16
+
+  stg_crm:
+    type: dbt.core
+    label: stg_crm
+    params:
+      warehouse: transform_wh
+      orchestrator: airflow
+      schedule: "0 2 * * *"
+      materialization: incremental
+
+  stg_product:
+    type: dbt.core
+    label: stg_product
+    params:
+      warehouse: transform_wh
+      orchestrator: airflow
+      schedule: "0 2 * * *"
+      materialization: incremental
+
+  dim_customers:
+    type: dbt.core
+    label: dim_customers
+    params:
+      warehouse: transform_wh
+      orchestrator: airflow
+      materialization: table
+      tableSize: 400GB
+      complexity: 2
+
+  fct_usage:
+    type: dbt.core
+    label: fct_usage
+    params:
+      warehouse: transform_wh
+      orchestrator: airflow
+      materialization: table
+      tableSize: 1.5TB
+      complexity: 1.5
+
+  marts:
+    type: snowflake.tables
+    label: Marts
+    params:
+      initialSize: 800GB
+
+  exec_dashboards:
+    type: looker
+    label: Executive dashboards
+    params:
+      warehouse: bi_wh
+      users: 300
+      queriesPerUserHour: 6
+      queryScan: 300MB
+      valuePerHour: 2000
+
+  crm_sync_back:
+    type: hightouch
+    label: Reverse ETL to CRM
+    params:
+      destinationRateLimit: 10/s
+      recordsPerRequest: 200
+      dpa: true
+
+flows:
+  - salesforce -> sf_sync -> raw
+  - app_db -> db_sync -> raw
+  - raw -> stg_crm, stg_product
+  - stg_crm -> dim_customers
+  - stg_product -> fct_usage
+  - { from: stg_crm, to: fct_usage, fraction: 10% }
+  - dim_customers -> marts
+  - fct_usage -> marts
+  - marts -> exec_dashboards
+  - { from: marts, to: crm_sync_back, fraction: 0.1% }
+
+slos:
+  marts_by_6am:
+    type: deadline
+    target: fct_usage
+    by: "06:00"
+  dashboards_fresh:
+    type: freshness
+    target: exec_dashboards
+    max: 30h
+  dashboards_snappy:
+    type: query_latency
+    target: exec_dashboards
+    percentile: p95
+    threshold: 8s
+  budget:
+    type: cost
+    budget: 25000
+
+scenarios:
+  quarter_end:
+    description: Sales operations triple Salesforce activity
+    sources:
+      salesforce:
+        multiplier: 3
+  sync_outage:
+    description: The Salesforce connector is down for 6 hours in the evening
+    incidents:
+      - { type: outage, target: sf_sync, at: "18:00", duration: 6h }
