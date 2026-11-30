@@ -1,5 +1,5 @@
 import { Grid3x3, Play, RotateCcw } from "lucide-react";
-import { formatDuration, formatMoney, formatPct } from "@preflight/core";
+import { formatDuration, formatMoney, formatPct } from "@orrery/core";
 import { useStore, type MatrixRow } from "../store";
 import { humanize } from "../glossary";
 import { FlapCells, flapWidth, FLAP_TONE, useFlap } from "../components/SplitFlap";
