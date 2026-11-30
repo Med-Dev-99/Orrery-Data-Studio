@@ -70,9 +70,9 @@ import {
   uslPatches,
   type ArchitectureSpec,
   type ResolvedArchitecture,
-} from "@preflight/core";
-import { generate, TARGET_DESCRIPTIONS, TARGETS, type Target } from "@preflight/codegen";
-import { detectFormat, importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@preflight/importers";
+} from "@orrery/core";
+import { generate, TARGET_DESCRIPTIONS, TARGETS, type Target } from "@orrery/codegen";
+import { detectFormat, importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@orrery/importers";
 import { c, error, info, print, printJson, progress } from "./term";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -120,7 +120,7 @@ function writeFile(path: string, content: string) {
 const COMMANDS: Record<string, Command> = {
   init: {
     summary: "Create a starter spec from an example",
-    usage: "preflight init [name] [--from realtime-fraud|batch-elt|iot-telemetry|cdc-lakehouse|llm-enrichment]",
+    usage: "orrery init [name] [--from realtime-fraud|batch-elt|iot-telemetry|cdc-lakehouse|llm-enrichment]",
     options: { from: { type: "string" } },
     run(pos, o) {
       const from = str(o, "from") ?? "realtime-fraud";
@@ -130,13 +130,13 @@ const COMMANDS: Record<string, Command> = {
       const target = `${name}.yaml`;
       if (existsSync(target)) throw new CliError(`${target} already exists`);
       writeFileSync(target, readFileSync(src, "utf8").replace(/^name: .*$/m, `name: ${name}`));
-      print(`Created **${target}** from \`${from}\`. Next: \`preflight review ${target}\` and \`preflight simulate ${target} --runs 20\`.`);
+      print(`Created **${target}** from \`${from}\`. Next: \`orrery review ${target}\` and \`orrery simulate ${target} --runs 20\`.`);
       return 0;
     },
   },
   validate: {
     summary: "Validate a spec (errors, warnings, summary)",
-    usage: "preflight validate <spec.yaml> [--json]",
+    usage: "orrery validate <spec.yaml> [--json]",
     options: { json: { type: "boolean" } },
     run(pos, o) {
       const path = pos[0];
@@ -154,7 +154,7 @@ const COMMANDS: Record<string, Command> = {
   },
   analyze: {
     summary: "Instant steady-state analysis (utilisation, latency, cost)",
-    usage: "preflight analyze <spec.yaml> [--scenario s] [--load peak|avg] [--json]",
+    usage: "orrery analyze <spec.yaml> [--scenario s] [--load peak|avg] [--json]",
     options: { ...scenarioOpt, load: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -165,7 +165,7 @@ const COMMANDS: Record<string, Command> = {
   },
   simulate: {
     summary: "Simulate a scenario (one run, or Monte Carlo with --runs)",
-    usage: "preflight simulate <spec.yaml> [--scenario s] [--runs N] [--seed n] [--json] [--out result.json]",
+    usage: "orrery simulate <spec.yaml> [--scenario s] [--runs N] [--seed n] [--json] [--out result.json]",
     options: { ...scenarioOpt, runs: { type: "string", short: "n" }, seed: { type: "string" }, out: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -187,7 +187,7 @@ const COMMANDS: Record<string, Command> = {
   },
   hosting: {
     summary: "Self-hosting report: what runs on which server, fit, traffic, backups (RPO/RTO), exposure, TCO",
-    usage: "preflight hosting <spec.yaml> [--scenario s] [--json]",
+    usage: "orrery hosting <spec.yaml> [--scenario s] [--json]",
     options: { ...scenarioOpt },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -198,7 +198,7 @@ const COMMANDS: Record<string, Command> = {
   },
   review: {
     summary: "Design review with evidence and auto-fixes",
-    usage: "preflight review <spec.yaml> [--fix] [--write out.yaml] [--json]",
+    usage: "orrery review <spec.yaml> [--fix] [--write out.yaml] [--json]",
     options: { ...scenarioOpt, fix: { type: "boolean" }, write: { type: "string" } },
     run(pos, o) {
       const { arch, spec, path } = load(pos[0]);
@@ -219,14 +219,14 @@ const COMMANDS: Record<string, Command> = {
         }
         const out = str(o, "write") ?? path;
         writeFileSync(out, stringifyArchitecture(fixed));
-        print(`\nApplied ${applied.length} fix(es) to **${out}** (${patches.length} patch(es)). Re-run \`preflight review ${out}\` to see what remains.`);
+        print(`\nApplied ${applied.length} fix(es) to **${out}** (${patches.length} patch(es)). Re-run \`orrery review ${out}\` to see what remains.`);
       }
       return r.findings.some((f) => f.severity === "critical") ? 2 : 0;
     },
   },
   optimize: {
     summary: "Find the cheapest config meeting headroom + SLOs",
-    usage: "preflight optimize <spec.yaml> [--scenario s] [--headroom 0.7] [--verify N] [--write out.yaml]",
+    usage: "orrery optimize <spec.yaml> [--scenario s] [--headroom 0.7] [--verify N] [--write out.yaml]",
     options: { ...scenarioOpt, headroom: { type: "string" }, verify: { type: "string" }, write: { type: "string" } },
     run(pos, o) {
       const { arch, spec } = load(pos[0]);
@@ -241,7 +241,7 @@ const COMMANDS: Record<string, Command> = {
   },
   compare: {
     summary: "Compare alternative designs (Pareto cost vs risk)",
-    usage: "preflight compare <a.yaml> <b.yaml> [...] [--scenario s] [--runs N]",
+    usage: "orrery compare <a.yaml> <b.yaml> [...] [--scenario s] [--runs N]",
     options: { ...scenarioOpt, runs: { type: "string", short: "n" } },
     run(pos, o) {
       if (pos.length < 2) throw new CliError("give at least two specs");
@@ -253,10 +253,10 @@ const COMMANDS: Record<string, Command> = {
   },
   diff: {
     summary: "Architecture CI: behaviour diff between two versions",
-    usage: "preflight diff <base.yaml> <head.yaml> [--scenario s ...] [--runs N] [--max-cost-increase 20%] [--out report.md]",
+    usage: "orrery diff <base.yaml> <head.yaml> [--scenario s ...] [--runs N] [--max-cost-increase 20%] [--out report.md]",
     options: { scenario: { type: "string", short: "s", multiple: true }, runs: { type: "string", short: "n" }, "max-cost-increase": { type: "string" }, out: { type: "string" }, json: { type: "boolean" }, md: { type: "boolean" } },
     run(pos, o) {
-      if (pos.length < 2) throw new CliError("usage: preflight diff <base.yaml> <head.yaml>");
+      if (pos.length < 2) throw new CliError("usage: orrery diff <base.yaml> <head.yaml>");
       const base = load(pos[0]).arch;
       const head = load(pos[1]).arch;
       const scen = o.scenario as string[] | undefined;
@@ -268,7 +268,7 @@ const COMMANDS: Record<string, Command> = {
   },
   runway: {
     summary: "When does growth break the design?",
-    usage: "preflight runway <spec.yaml> [--growth 6%] [--months 36]",
+    usage: "orrery runway <spec.yaml> [--growth 6%] [--months 36]",
     options: { ...scenarioOpt, growth: { type: "string" }, months: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -279,7 +279,7 @@ const COMMANDS: Record<string, Command> = {
   },
   stress: {
     summary: "Load ladder: how much more traffic the design takes, and what breaks first",
-    usage: "preflight stress <spec.yaml> [--max 20] [--scenario s] [--json]",
+    usage: "orrery stress <spec.yaml> [--max 20] [--scenario s] [--json]",
     options: { ...scenarioOpt, max: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -290,7 +290,7 @@ const COMMANDS: Record<string, Command> = {
   },
   budget: {
     summary: "Where an SLO is spent: latency, staleness or deadline broken down hop by hop",
-    usage: "preflight budget <spec.yaml> [slo] [--scenario s] [--json]",
+    usage: "orrery budget <spec.yaml> [slo] [--scenario s] [--json]",
     options: { ...scenarioOpt },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -304,7 +304,7 @@ const COMMANDS: Record<string, Command> = {
   },
   guarantees: {
     summary: "Delivery guarantees: exactly-once vs at-least-once per destination, duplicates/month, ordering",
-    usage: "preflight guarantees <spec.yaml> [--restarts 4] [--scenario s] [--json]",
+    usage: "orrery guarantees <spec.yaml> [--restarts 4] [--scenario s] [--json]",
     options: { ...scenarioOpt, restarts: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -315,7 +315,7 @@ const COMMANDS: Record<string, Command> = {
   },
   costs: {
     summary: "Cost allocation: cost per data product, per team and per unit (showback / chargeback)",
-    usage: "preflight costs <spec.yaml> [--scenario s] [--json]",
+    usage: "orrery costs <spec.yaml> [--scenario s] [--json]",
     options: { ...scenarioOpt },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -326,7 +326,7 @@ const COMMANDS: Record<string, Command> = {
   },
   backfill: {
     summary: "Plan a backfill / replay: safe rate, duration, cost and impact on live SLOs",
-    usage: "preflight backfill <spec.yaml> --from <component> (--history 90d | --records 2B) [--via consumer] [--rate 5k/s] [--json]",
+    usage: "orrery backfill <spec.yaml> --from <component> (--history 90d | --records 2B) [--via consumer] [--rate 5k/s] [--json]",
     options: { ...scenarioOpt, from: { type: "string" }, via: { type: "string" }, history: { type: "string" }, records: { type: "string" }, rate: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -347,7 +347,7 @@ const COMMANDS: Record<string, Command> = {
   },
   exit: {
     summary: "Cloud exit: build the self-hosted twin of a design on Hetzner, DigitalOcean, OVHcloud or own hardware, with the migration plan",
-    usage: "preflight exit <spec.yaml> [--to hetzner|digitalocean|ovh|bare_metal] [--labour 75] [--engineers 2] [--write out.yaml] [--json]",
+    usage: "orrery exit <spec.yaml> [--to hetzner|digitalocean|ovh|bare_metal] [--labour 75] [--engineers 2] [--write out.yaml] [--json]",
     options: { ...scenarioOpt, to: { type: "string" }, labour: { type: "string" }, engineers: { type: "string" }, write: { type: "string", short: "w" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -361,7 +361,7 @@ const COMMANDS: Record<string, Command> = {
       const out = str(o, "write");
       if (out) {
         writeFile(out, stringifyArchitecture(ex.spec));
-        info(`wrote ${out}: try \`preflight hosting ${out}\` and \`preflight generate ${out} -t selfhost -o out/\``);
+        info(`wrote ${out}: try \`orrery hosting ${out}\` and \`orrery generate ${out} -t selfhost -o out/\``);
       }
       emit(o, `${formatExit(ex)}\n\n${formatMigration(plan)}`, { exit: ex, plan });
       return 0;
@@ -369,7 +369,7 @@ const COMMANDS: Record<string, Command> = {
   },
   migrate: {
     summary: "Migration plan between two designs: phases, effort, dual-running cost, break-even, risks",
-    usage: "preflight migrate <current.yaml> <target.yaml> [--engineers 2] [--labour 90] [--dual-run 2] [--json]",
+    usage: "orrery migrate <current.yaml> <target.yaml> [--engineers 2] [--labour 90] [--dual-run 2] [--json]",
     options: { ...scenarioOpt, engineers: { type: "string" }, labour: { type: "string" }, "dual-run": { type: "string" } },
     run(pos, o) {
       const a = load(pos[0]).arch;
@@ -387,7 +387,7 @@ const COMMANDS: Record<string, Command> = {
   },
   blast: {
     summary: "Blast radius of a component outage",
-    usage: "preflight blast <spec.yaml> <component> [--duration 1h]",
+    usage: "orrery blast <spec.yaml> <component> [--duration 1h]",
     options: { ...scenarioOpt, duration: { type: "string", short: "d" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -399,7 +399,7 @@ const COMMANDS: Record<string, Command> = {
   },
   sensitivity: {
     summary: "Which uncertain inputs move cost/risk the most",
-    usage: "preflight sensitivity <spec.yaml> [--metric cost|maxRho|<slo>]",
+    usage: "orrery sensitivity <spec.yaml> [--metric cost|maxRho|<slo>]",
     options: { ...scenarioOpt, metric: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -410,7 +410,7 @@ const COMMANDS: Record<string, Command> = {
   },
   governance: {
     summary: "PII lineage, GDPR erasure plan, Art. 30 register",
-    usage: "preflight governance <spec.yaml> [--register out.md]",
+    usage: "orrery governance <spec.yaml> [--register out.md]",
     options: { json: { type: "boolean" }, md: { type: "boolean" }, register: { type: "string" } },
     run(pos, o) {
       const { arch } = load(pos[0]);
@@ -434,12 +434,12 @@ const COMMANDS: Record<string, Command> = {
   },
   import: {
     summary: "Build a twin from dbt / Terraform state / OpenLineage",
-    usage: "preflight import <dbt|terraform|openlineage|auto> <file> [--run-results run_results.json] [--warehouse-size M] [--deadline 06:00] [--out spec.yaml]",
+    usage: "orrery import <dbt|terraform|openlineage|auto> <file> [--run-results run_results.json] [--warehouse-size M] [--deadline 06:00] [--out spec.yaml]",
     options: { "run-results": { type: "string" }, "warehouse-size": { type: "string" }, deadline: { type: "string" }, schedule: { type: "string" }, out: { type: "string", short: "o" }, json: { type: "boolean" } },
     run(pos, o) {
       let kind = pos[0];
       const file = pos[1];
-      if (!kind || !file) throw new CliError("usage: preflight import <dbt|terraform|openlineage|auto> <file>");
+      if (!kind || !file) throw new CliError("usage: orrery import <dbt|terraform|openlineage|auto> <file>");
       const raw = readFileSync(file, "utf8");
       if (kind === "auto") {
         const f = detectFormat(raw);
@@ -464,7 +464,7 @@ const COMMANDS: Record<string, Command> = {
         for (const w of r.warnings) print(`> ⚠️ ${w}`);
         if (r.unmapped.length) print(`> Unmapped: ${r.unmapped.slice(0, 15).join(", ")}${r.unmapped.length > 15 ? "…" : ""}`);
         if (!str(o, "out")) process.stdout.write("\n" + yaml);
-        else print(`Wrote **${str(o, "out")}**. Next: \`preflight review ${str(o, "out")}\``);
+        else print(`Wrote **${str(o, "out")}**. Next: \`orrery review ${str(o, "out")}\``);
       }
       return 0;
     },
@@ -472,10 +472,10 @@ const COMMANDS: Record<string, Command> = {
   calibrate: {
     summary: "Calibrate the twin (usl | observe | backtest | cost)",
     usage:
-      "preflight calibrate usl <spec.yaml> <component> --data loadtest.csv [--write]\n" +
-      "  preflight calibrate observe <spec.yaml> <component> --throughput 45k/s --utilization 60% [--monthly-cost 850] [--write]\n" +
-      "  preflight calibrate backtest <spec.yaml> --metrics metrics.csv\n" +
-      "  preflight calibrate cost <spec.yaml> --focus billing.csv [--write]",
+      "orrery calibrate usl <spec.yaml> <component> --data loadtest.csv [--write]\n" +
+      "  orrery calibrate observe <spec.yaml> <component> --throughput 45k/s --utilization 60% [--monthly-cost 850] [--write]\n" +
+      "  orrery calibrate backtest <spec.yaml> --metrics metrics.csv\n" +
+      "  orrery calibrate cost <spec.yaml> --focus billing.csv [--write]",
     options: { data: { type: "string" }, throughput: { type: "string" }, utilization: { type: "string" }, "monthly-cost": { type: "string" }, metrics: { type: "string" }, focus: { type: "string" }, write: { type: "boolean" }, json: { type: "boolean" } },
     run(pos, o) {
       const mode = pos[0];
@@ -486,7 +486,7 @@ const COMMANDS: Record<string, Command> = {
         print(`Updated **${path}** with ${patches.length} calibrated value(s).`);
       };
       if (mode === "usl") {
-        if (!pos[2] || !str(o, "data")) throw new CliError("usage: preflight calibrate usl <spec> <component> --data loadtest.csv");
+        if (!pos[2] || !str(o, "data")) throw new CliError("usage: orrery calibrate usl <spec> <component> --data loadtest.csv");
         const rows = parseCsv(readFileSync(str(o, "data")!, "utf8"));
         const fit = fitUsl(rows.map((r) => ({ n: Number(r.instances ?? r.n ?? r.parallelism), throughput: Number(r.throughput) })));
         print(
@@ -526,7 +526,7 @@ const COMMANDS: Record<string, Command> = {
   },
   generate: {
     summary: "Generate Terraform, Compose, dbt, DAGs, alerts, runbooks…",
-    usage: `preflight generate <spec.yaml> [--target ${TARGETS.join("|")}|all ...] [--out dir] [--scale 1%]`,
+    usage: `orrery generate <spec.yaml> [--target ${TARGETS.join("|")}|all ...] [--out dir] [--scale 1%]`,
     options: { target: { type: "string", short: "t", multiple: true }, out: { type: "string", short: "o" }, scale: { type: "string" }, list: { type: "boolean" } },
     run(pos, o) {
       if (o.list) {
@@ -548,12 +548,12 @@ const COMMANDS: Record<string, Command> = {
   },
   design: {
     summary: "AI architect: requirements → verified candidate designs (Claude)",
-    usage: 'preflight design "<requirements>" [--file req.md] [--out dir] [--model claude-opus-5-5] [--effort high] [--runs 12]',
+    usage: 'orrery design "<requirements>" [--file req.md] [--out dir] [--model claude-opus-5-5] [--effort high] [--runs 12]',
     options: { file: { type: "string", short: "f" }, out: { type: "string", short: "o" }, model: { type: "string" }, effort: { type: "string" }, runs: { type: "string" }, "no-fallbacks": { type: "boolean" } },
     async run(pos, o) {
       const req = str(o, "file") ? readFileSync(str(o, "file")!, "utf8") : pos.join(" ");
-      if (!req.trim()) throw new CliError('give requirements: preflight design "50k events/s, fraud alerts < 2s, EU, ≤ €8k/month"');
-      const { designArchitecture } = await import("@preflight/agent");
+      if (!req.trim()) throw new CliError('give requirements: orrery design "50k events/s, fraud alerts < 2s, EU, ≤ €8k/month"');
+      const { designArchitecture } = await import("@orrery/agent");
       let atLineStart = true;
       const result = await designArchitecture(req, {
         model: str(o, "model"),
@@ -580,7 +580,7 @@ const COMMANDS: Record<string, Command> = {
   },
   catalog: {
     summary: "List component types and products (or describe one)",
-    usage: "preflight catalog [type|product] [--products] [--json]",
+    usage: "orrery catalog [type|product] [--products] [--json]",
     options: { json: { type: "boolean" }, products: { type: "boolean" } },
     run(pos, o) {
       if (pos[0]) {
@@ -622,23 +622,23 @@ const COMMANDS: Record<string, Command> = {
         })
         .filter(Boolean)
         .join("\n\n");
-      emit(o, `${md}\n\n${types.length} behaviour models, ${presets.length} products. \`preflight catalog --products\` lists products; \`preflight catalog <type|product>\` shows parameters.`, catalogSummary());
+      emit(o, `${md}\n\n${types.length} behaviour models, ${presets.length} products. \`orrery catalog --products\` lists products; \`orrery catalog <type|product>\` shows parameters.`, catalogSummary());
       return 0;
     },
   },
   prices: {
     summary: "Show the price book with provenance",
-    usage: "preflight prices [--json]",
+    usage: "orrery prices [--json]",
     options: { json: { type: "boolean" } },
     run(_pos, o) {
       const ps = listPrices();
-      emit(o, ["| Key | USD | Unit | Source | Confidence |", "|---|---|---|---|---|", ...ps.map((p) => `| \`${p.key}\` | ${p.usd} | ${p.unit} | ${p.source} (${p.asOf}) | ${p.confidence} |`), "", "Override any price per spec with `settings.prices`, or calibrate whole components with `preflight calibrate cost`."].join("\n"), ps);
+      emit(o, ["| Key | USD | Unit | Source | Confidence |", "|---|---|---|---|---|", ...ps.map((p) => `| \`${p.key}\` | ${p.usd} | ${p.unit} | ${p.source} (${p.asOf}) | ${p.confidence} |`), "", "Override any price per spec with `settings.prices`, or calibrate whole components with `orrery calibrate cost`."].join("\n"), ps);
       return 0;
     },
   },
   schema: {
     summary: "Print the spec JSON Schema (for editors / YAML LSP)",
-    usage: "preflight schema > preflight.schema.json",
+    usage: "orrery schema > orrery.schema.json",
     run() {
       printJson(architectureJsonSchema());
       return 0;
@@ -646,7 +646,7 @@ const COMMANDS: Record<string, Command> = {
   },
   serve: {
     summary: "Run the web studio (+ AI architect API)",
-    usage: "preflight serve [--port 4173] [--host 127.0.0.1]",
+    usage: "orrery serve [--port 4173] [--host 127.0.0.1]",
     options: { port: { type: "string", short: "p" }, host: { type: "string" } },
     async run(_pos, o) {
       const { startServer } = await import("./server");
@@ -656,9 +656,9 @@ const COMMANDS: Record<string, Command> = {
   },
   mcp: {
     summary: "Run the MCP server on stdio (Claude Code, Cursor, …)",
-    usage: "preflight mcp   # e.g. claude mcp add preflight -- npx tsx apps/cli/src/main.ts mcp",
+    usage: "orrery mcp   # e.g. claude mcp add orrery -- npx tsx apps/cli/src/main.ts mcp",
     async run() {
-      const { startStdioServer } = await import("@preflight/mcp");
+      const { startStdioServer } = await import("@orrery/mcp");
       await startStdioServer({ root: process.cwd(), examplesDir: join(REPO_ROOT, "examples") });
       return new Promise<number>(() => {});
     },
@@ -668,11 +668,11 @@ const COMMANDS: Record<string, Command> = {
 function help(): string {
   const width = Math.max(...Object.keys(COMMANDS).map((k) => k.length));
   return [
-    `${c.bold("preflight")} — simulate, verify and ship data architectures before you build them`,
+    `${c.bold("orrery")} — simulate, verify and ship data architectures before you build them`,
     "",
     ...Object.entries(COMMANDS).map(([k, v]) => `  ${c.cyan(k.padEnd(width))}  ${v.summary}`),
     "",
-    `Run ${c.cyan("preflight <command> --help")} for options. Exit codes: 0 ok, 1 invalid/regression, 2 SLO or critical finding.`,
+    `Run ${c.cyan("orrery <command> --help")} for options. Exit codes: 0 ok, 1 invalid/regression, 2 SLO or critical finding.`,
   ].join("\n");
 }
 
@@ -683,7 +683,7 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (cmd === "--version" || cmd === "-v") {
-    process.stdout.write("preflight 0.1.0\n");
+    process.stdout.write("orrery 0.1.0\n");
     return 0;
   }
   const command = COMMANDS[cmd];
