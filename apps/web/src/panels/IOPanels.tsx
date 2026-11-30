@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { FileCode, FileDown, Folder, Hammer, Sparkles, Upload } from "lucide-react";
 import JSZip from "jszip";
 import { toast } from "sonner";
-import { parseArchitectureYaml, type ArchitectureSpec } from "@preflight/core";
-import { generate, TARGET_DESCRIPTIONS, TARGETS, type Target } from "@preflight/codegen";
-import { detectFormat, importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@preflight/importers";
+import { parseArchitectureYaml, type ArchitectureSpec } from "@orrery/core";
+import { generate, TARGET_DESCRIPTIONS, TARGETS, type Target } from "@orrery/codegen";
+import { detectFormat, importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@orrery/importers";
 import { useStore } from "../store";
 import { download } from "../ui";
 import { Badge, Button, Card, CardTitle, cn, Empty, Select, Tip } from "../components/ui";
@@ -45,7 +45,7 @@ export function ImportPanel({ onLoaded }: { onLoaded?: () => void }) {
       } else if (kind === "openlineage") {
         const r = importOpenLineage(parseOpenLineage(text));
         load(r.spec, r.summary, r.warnings);
-      } else setMsg(`Could not recognise ${f.name}. Expected a Preflight .yaml, a dbt manifest.json (and optionally run_results.json), a terraform.tfstate, or OpenLineage events (.jsonl).`);
+      } else setMsg(`Could not recognise ${f.name}. Expected a Orrery .yaml, a dbt manifest.json (and optionally run_results.json), a terraform.tfstate, or OpenLineage events (.jsonl).`);
     }
   };
   return (
@@ -66,7 +66,7 @@ export function ImportPanel({ onLoaded }: { onLoaded?: () => void }) {
         <Upload size={24} strokeWidth={1.5} className="text-subtle" />
         <b className="text-[13px]">Drop files here, or click to choose</b>
         <div className="text-[12px] text-muted">
-          dbt <code>manifest.json</code> (+ <code>run_results.json</code> for measured durations) · <code>terraform.tfstate</code> · OpenLineage <code>.jsonl</code> · a Preflight <code>.yaml</code>
+          dbt <code>manifest.json</code> (+ <code>run_results.json</code> for measured durations) · <code>terraform.tfstate</code> · OpenLineage <code>.jsonl</code> · a Orrery <code>.yaml</code>
         </div>
         <input type="file" multiple className="sr-only" onChange={(e) => void handle(e.target.files)} />
       </label>
@@ -175,7 +175,7 @@ export function ExportPanel() {
   const zip = async () => {
     const z = new JSZip();
     for (const [p, c] of Object.entries(files)) z.file(p, c, { unixPermissions: p.endsWith(".sh") ? "755" : "644" });
-    download(`${arch.name}-preflight.zip`, await z.generateAsync({ type: "blob", platform: "UNIX" }));
+    download(`${arch.name}-orrery.zip`, await z.generateAsync({ type: "blob", platform: "UNIX" }));
   };
   return (
     <div className="grid gap-3">
@@ -242,7 +242,7 @@ export function ArchitectPanel() {
     setResult(undefined);
     try {
       const res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ requirements: req, effort, runs: 10 }) });
-      if (!res.ok || !res.body) throw new Error(res.status === 404 ? "The AI architect needs the Preflight server: run `npm run serve` (with ANTHROPIC_API_KEY set) and open the studio from it." : `HTTP ${res.status}`);
+      if (!res.ok || !res.body) throw new Error(res.status === 404 ? "The AI architect needs the Orrery server: run `npm run serve` (with ANTHROPIC_API_KEY set) and open the studio from it." : `HTTP ${res.status}`);
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = "";
