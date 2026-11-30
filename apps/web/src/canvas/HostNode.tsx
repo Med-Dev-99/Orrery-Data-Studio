@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useStore as useFlowStore, type Node, type NodeProps } from "@xyflow/react";
 import { Cpu, HardDrive, MemoryStick, Network, Server } from "lucide-react";
-import { formatNumber, getComponentType, getPreset, type Health } from "@preflight/core";
+import { formatNumber, getComponentType, getPreset, type Health } from "@orrery/core";
 import { ProductTile } from "../icons";
 import { HEALTH_COLORS } from "../ui";
 import { cn } from "../components/ui";
