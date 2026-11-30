@@ -1,7 +1,7 @@
 # A small product-analytics SaaS self-hosted on three Hetzner servers.
-# Try:  preflight hosting examples/selfhosted-saas.yaml
-#       preflight simulate examples/selfhosted-saas.yaml --scenario launch_day
-#       preflight generate examples/selfhosted-saas.yaml --target selfhost -o out/
+# Try:  orrery hosting examples/selfhosted-saas.yaml
+#       orrery simulate examples/selfhosted-saas.yaml --scenario launch_day
+#       orrery generate examples/selfhosted-saas.yaml --target selfhost -o out/
 version: 1
 name: selfhosted-saas
 description: Website + API + event pipeline on three VPS (edge, data, ops) with offsite backups, monitoring and a VPN.
