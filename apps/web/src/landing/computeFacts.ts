@@ -21,8 +21,8 @@ import {
   resolveArchitecture,
   simulate,
   type ResolvedArchitecture,
-} from "@preflight/core";
-import { TARGETS } from "@preflight/codegen";
+} from "@orrery/core";
+import { TARGETS } from "@orrery/codegen";
 import { previewShape, type PreviewShape } from "../studio/previewShape";
 import { TEMPLATE_META, TEMPLATE_ORDER } from "../templateMeta";
 import { BRAND_ICONS } from "../brandIcons";
