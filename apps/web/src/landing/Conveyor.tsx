@@ -1,5 +1,6 @@
 import facts from "./facts.json";
-import { logoFill, logoTileStyle } from "../color";
+import { COLOR_LOGO_TILE, logoFill, logoTileStyle } from "../color";
+import { LogoSvg } from "./LogoSvg";
 
 const ITEM = 236; // tile width + gap, px
 const SPEED = 70; // px per second
@@ -12,10 +13,8 @@ function Track({ layer }: { layer: "vendor" | "model" }) {
         {items.map((p, i) => (
           <div key={i} className="flex w-[224px] shrink-0 items-center gap-2.5 rounded-[8px] border border-border bg-surface px-3 py-2.5 shadow-node" aria-hidden={i >= facts.conveyor.length || undefined}>
             {"logo" in p && p.logo ? (
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] border" style={logoTileStyle(p.logo.hex)}>
-                <svg viewBox="0 0 24 24" className="size-[18px]" fill={logoFill(p.logo.hex)} aria-hidden>
-                  <path d={p.logo.path} />
-                </svg>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] border" style={"hex" in p.logo && p.logo.hex ? logoTileStyle(p.logo.hex) : COLOR_LOGO_TILE}>
+                <LogoSvg logo={p.logo} className="size-[19px]" />
               </span>
             ) : (
               <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] border text-[9.5px] leading-none font-bold tracking-tight" style={{ ...logoTileStyle(p.color), color: logoFill(p.color) }}>
