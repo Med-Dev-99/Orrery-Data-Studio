@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.7
-# Preflight Data Studio: web studio + CLI + MCP server in one image.
-#   docker build -t preflight-data-studio .
-#   docker run --rm -p 4173:4173 preflight-data-studio            # studio on http://localhost:4173
-#   docker run --rm -v "$PWD:/work" preflight-data-studio review /work/design.yaml
+# Orrery Data Studio: web studio + CLI + MCP server in one image.
+#   docker build -t orrery-data-studio .
+#   docker run --rm -p 4173:4173 orrery-data-studio            # studio on http://localhost:4173
+#   docker run --rm -v "$PWD:/work" orrery-data-studio review /work/design.yaml
 
 ARG NODE_IMAGE=node:22-bookworm-slim
 
@@ -29,7 +29,7 @@ RUN npm run build:web \
 # ---------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \
-    PREFLIGHT_PORT=4173
+    ORRERY_PORT=4173
 # The CLI runs TypeScript directly (no Node build step); tsx is the only dev tool kept, pinned to the lockfile version.
 RUN --mount=type=cache,target=/root/.npm npm install -g tsx@4.23.15 --no-audit --no-fund
 WORKDIR /app
@@ -43,6 +43,6 @@ COPY --from=build --chown=node:node /app/examples ./examples
 USER node
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PREFLIGHT_PORT||4173)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.ORRERY_PORT||4173)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["tsx", "apps/cli/src/main.ts"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "4173"]
