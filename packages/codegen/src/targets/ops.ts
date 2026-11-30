@@ -1,5 +1,5 @@
 import { stringify } from "yaml";
-import { formatDuration, formatMoney, formatNumber, formatPct, formatTimeOfDay, review, type CompareResult, type SimResult } from "@preflight/core";
+import { formatDuration, formatMoney, formatNumber, formatPct, formatTimeOfDay, review, type CompareResult, type SimResult } from "@orrery/core";
 import { byType, downstreamOf, header, lagAlertSeconds, num, type GenContext } from "../sizing";
 
 interface Rule {
@@ -68,11 +68,11 @@ export function alerts(ctx: GenContext): Record<string, string> {
     if (s.type === "latency") {
       add({
         alert: `slo_${s.name}_burn`,
-        expr: `histogram_quantile(${s.quantile}, sum by (le) (rate(preflight_e2e_latency_seconds_bucket{slo="${s.name}"}[10m]))) > ${s.threshold}`,
+        expr: `histogram_quantile(${s.quantile}, sum by (le) (rate(orrery_e2e_latency_seconds_bucket{slo="${s.name}"}[10m]))) > ${s.threshold}`,
         for: "10m",
         severity: "page",
         component: s.to!,
-        annotations: { summary: `SLO ${s.name} breached: p${s.quantile * 100} latency above ${formatDuration(s.threshold)}`, description: "Emit preflight_e2e_latency_seconds from the consumer (now - record creation time)." },
+        annotations: { summary: `SLO ${s.name} breached: p${s.quantile * 100} latency above ${formatDuration(s.threshold)}`, description: "Emit orrery_e2e_latency_seconds from the consumer (now - record creation time)." },
       });
     }
     if (s.type === "deadline") {
@@ -80,7 +80,7 @@ export function alerts(ctx: GenContext): Record<string, string> {
       add({
         alert: `slo_${s.name}_at_risk`,
         // Fires after (deadline - 30m) when the last success is older than today's midnight.
-        expr: `(time() - preflight_batch_last_success_timestamp_seconds{job="${s.target}"}) > (time() % 86400) and on() (vector(time() % 86400) > ${warn})`,
+        expr: `(time() - orrery_batch_last_success_timestamp_seconds{job="${s.target}"}) > (time() % 86400) and on() (vector(time() % 86400) > ${warn})`,
         for: "1m",
         severity: "page",
         component: s.target!,
@@ -88,11 +88,11 @@ export function alerts(ctx: GenContext): Record<string, string> {
       });
     }
     if (s.type === "freshness") {
-      add({ alert: `slo_${s.name}_stale`, expr: `time() - preflight_data_freshness_timestamp_seconds{component="${s.target}"} > ${Math.round(s.threshold * 0.8)}`, for: "5m", severity: "warn", component: s.target!, annotations: { summary: `Data in ${s.target} is ${formatDuration(s.threshold * 0.8)} old (SLO ${formatDuration(s.threshold)})` } });
+      add({ alert: `slo_${s.name}_stale`, expr: `time() - orrery_data_freshness_timestamp_seconds{component="${s.target}"} > ${Math.round(s.threshold * 0.8)}`, for: "5m", severity: "warn", component: s.target!, annotations: { summary: `Data in ${s.target} is ${formatDuration(s.threshold * 0.8)} old (SLO ${formatDuration(s.threshold)})` } });
     }
   }
   return {
-    "observability/prometheus-rules.yaml": `${header(ctx, "Prometheus alert rules")}\n${stringify({ groups: [{ name: `${ctx.prefix}-preflight`, rules }] }, { lineWidth: 160 })}`,
+    "observability/prometheus-rules.yaml": `${header(ctx, "Prometheus alert rules")}\n${stringify({ groups: [{ name: `${ctx.prefix}-orrery`, rules }] }, { lineWidth: 160 })}`,
     "observability/grafana-dashboard.json": JSON.stringify(grafana(ctx), null, 2),
   };
 }
@@ -107,11 +107,11 @@ function grafana(ctx: GenContext): unknown {
   for (const c of ctx.arch.components) {
     if (c.type.kind === "pool" || c.type.kind === "source") continue;
     const n = ctx.peak.byId.get(c.id)!;
-    panel(`${c.label} — throughput (designed peak ${formatNumber(n.lambdaIn)}/s, capacity ${Number.isFinite(n.mu) ? formatNumber(n.mu) : "∞"}/s)`, `sum(rate(preflight_records_total{component="${c.id}"}[1m]))`, "ops", 0);
-    panel(`${c.label} — lag / latency`, `max(preflight_lag_seconds{component="${c.id}"})`, "s", 12);
+    panel(`${c.label} — throughput (designed peak ${formatNumber(n.lambdaIn)}/s, capacity ${Number.isFinite(n.mu) ? formatNumber(n.mu) : "∞"}/s)`, `sum(rate(orrery_records_total{component="${c.id}"}[1m]))`, "ops", 0);
+    panel(`${c.label} — lag / latency`, `max(orrery_lag_seconds{component="${c.id}"})`, "s", 12);
     y += 8;
   }
-  return { title: `Preflight — ${ctx.arch.name}`, uid: `preflight-${ctx.prefix}`.slice(0, 40), schemaVersion: 39, time: { from: "now-24h", to: "now" }, templating: { list: [{ name: "DS_PROMETHEUS", type: "datasource", query: "prometheus" }] }, panels };
+  return { title: `Orrery — ${ctx.arch.name}`, uid: `orrery-${ctx.prefix}`.slice(0, 40), schemaVersion: 39, time: { from: "now-24h", to: "now" }, templating: { list: [{ name: "DS_PROMETHEUS", type: "datasource", query: "prometheus" }] }, panels };
 }
 
 /** One runbook per component: failure modes from the catalog plus evidence from review/simulation. */
@@ -146,7 +146,7 @@ export function runbooks(ctx: GenContext, sim?: SimResult): Record<string, strin
       "## First response",
       "",
       "1. Check the component dashboard (observability/grafana-dashboard.json) for throughput vs designed capacity.",
-      "2. Check upstream lag: how much time is left before retention or producer buffers overflow? (`preflight blast <spec> " + c.id + "`)",
+      "2. Check upstream lag: how much time is left before retention or producer buffers overflow? (`orrery blast <spec> " + c.id + "`)",
       "3. Scale along the capacity knob noted above, or shed non-critical load; then confirm lag decreases.",
       "",
     ];
@@ -173,7 +173,7 @@ export function adr(ctx: GenContext, opts: { context?: string; comparison?: Comp
     "",
     opts.decision ?? `Adopt the \`${ctx.arch.name}\` design: ${ctx.arch.components.length} components, ${ctx.arch.flows.length} flows.`,
     "",
-    "## Evidence (Preflight)",
+    "## Evidence (Orrery)",
     "",
     `- Modelled monthly cost: **${formatMoney(ctx.avg.monthlyCost, cur)}**; peak utilisation ${formatPct(ctx.peak.maxRho)}${ctx.peak.bottleneck ? ` (bottleneck ${ctx.peak.bottleneck.id})` : ""}.`,
     ...ctx.peak.slos.map((s) => `- SLO \`${s.name}\`: ${s.pass ? "meets" : "**misses**"} at peak — ${s.detail}.`),
