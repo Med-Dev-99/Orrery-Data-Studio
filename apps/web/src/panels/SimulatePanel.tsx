@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { CircleCheck, CircleX, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
-import { formatDuration, formatMoney, formatNumber, formatPct, formatSimClock, formatTimeOfDay, type SimResult, type SloResult } from "@preflight/core";
+import { formatDuration, formatMoney, formatNumber, formatPct, formatSimClock, formatTimeOfDay, type SimResult, type SloResult } from "@orrery/core";
 import { PLAY_SPEEDS, useStore } from "../store";
 import { Legend, LineChart, type Series } from "../charts/LineChart";
 import { Button, Card, CardTitle, cn, Empty, Tip } from "../components/ui";
