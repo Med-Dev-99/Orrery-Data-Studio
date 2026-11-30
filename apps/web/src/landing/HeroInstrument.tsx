@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import facts from "./facts.json";
-import { readableOn } from "../color";
+import { logoFill, logoTileStyle } from "../color";
 import { cn } from "../components/ui";
 
 type Mode = "paper" | "normal" | "peak";
@@ -181,10 +181,19 @@ export function HeroInstrument() {
               <g key={nd.id} transform={`translate(${p.x},${p.y})`}>
                 <rect width={W} height={H} rx="9" fill="var(--surface)" stroke={h === "bad" ? "var(--bad)" : "var(--border-strong)"} strokeWidth={h === "bad" ? 1.6 : 1} style={{ transition: "stroke 400ms" }} />
                 {h === "bad" && <rect x="-4" y="-4" width={W + 8} height={H + 8} rx="12" fill="none" stroke="var(--bad)" strokeOpacity="0.25" strokeWidth="4" />}
-                <rect x="10" y="10" width="26" height="26" rx="6" fill={nd.color} />
-                <text x="23" y="27" textAnchor="middle" fontSize={nd.mark.length >= 3 ? 8.5 : 10} fontWeight="700" fill={readableOn(nd.color)} fontFamily="var(--font-sans)">
-                  {nd.mark}
-                </text>
+                {nd.logo ? (
+                  <>
+                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: logoTileStyle(nd.logo.hex).background, stroke: logoTileStyle(nd.logo.hex).borderColor }} />
+                    <path d={nd.logo.path} transform="translate(16 16) scale(0.583)" style={{ fill: logoFill(nd.logo.hex) }} />
+                  </>
+                ) : (
+                  <>
+                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: logoTileStyle(nd.color).background, stroke: logoTileStyle(nd.color).borderColor }} />
+                    <text x="23" y="27" textAnchor="middle" fontSize={nd.mark.length >= 3 ? 8.5 : 10} fontWeight="700" style={{ fill: logoFill(nd.color) }} fontFamily="var(--font-sans)">
+                      {nd.mark}
+                    </text>
+                  </>
+                )}
                 <text x="44" y="21" fontSize="12.5" fontWeight="600" fill="var(--foreground)" fontFamily="var(--font-sans)">
                   {clip(nd.label, 17)}
                 </text>
