@@ -86,7 +86,7 @@ export function StartScreen() {
           <DialogPrimitive.Title className="sr-only">Start a design</DialogPrimitive.Title>
           <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-5">
             <Logo size={22} />
-            <span className="text-[14px] font-semibold tracking-tight">Preflight</span>
+            <span className="text-[14px] font-semibold tracking-tight">Orrery</span>
             <span className="ml-3 text-[12px] text-muted">Studio</span>
             <DialogPrimitive.Close asChild>
               <Button variant="ghost" size="icon" className="ml-auto" aria-label="Close">
@@ -114,7 +114,7 @@ export function StartScreen() {
                 <Choice
                   icon={Upload}
                   title="Import your stack"
-                  text="Build the design from a dbt manifest, Terraform state, OpenLineage events or a Preflight YAML file."
+                  text="Build the design from a dbt manifest, Terraform state, OpenLineage events or a Orrery YAML file."
                   note="Files never leave your machine"
                   onClick={() => {
                     st.setStartOpen(false);
