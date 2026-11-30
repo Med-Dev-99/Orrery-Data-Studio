@@ -1,0 +1,1 @@
+{ "name": "@preflight/cli", "version": "0.1.0", "private": true, "type": "module", "bin": { "preflight": "./bin/preflight.mjs" }, "exports": { ".": "./src/main.ts" }, "dependencies": { "@preflight/core": "*", "@preflight/codegen": "*", "@preflight/importers": "*", "@preflight/agent": "*", "@preflight/mcp": "*", "tsx": "^4.23.15" } }
