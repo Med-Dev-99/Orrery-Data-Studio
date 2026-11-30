@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ChevronDown, CloudOff, Copy, Download, FilePlus2, FolderOpen, Gauge, Home, Keyboard, Link2, Moon, Pencil, Play, Route, Sun, Trash2, Upload, Command as CommandIcon, CircleHelp, Shuffle } from "lucide-react";
 import { toast } from "sonner";
-import { effectiveTraffic, formatMoney, formatPct, stringifyArchitecture, trafficMultiplier, type ResolvedArchitecture } from "@preflight/core";
+import { effectiveTraffic, formatMoney, formatPct, stringifyArchitecture, trafficMultiplier, type ResolvedArchitecture } from "@orrery/core";
 import { shareUrl, useStore } from "./store";
 import { listDesigns, setFlag, timeAgo } from "./designs";
 import { humanize } from "./glossary";
@@ -239,7 +239,7 @@ function HelpMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => (window.location.href = "/")}>
-          <Home size={14} className="text-subtle" /> Preflight home page
+          <Home size={14} className="text-subtle" /> Orrery home page
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -268,9 +268,9 @@ export function TopBar() {
   const source = mc ? "Median of the Monte Carlo runs." : sim ? "From the last simulation." : "Analytic estimate at average load. Run a simulation for the tick-by-tick result.";
   return (
     <header className="col-span-3 row-start-1 flex h-[52px] items-center gap-3 border-b border-border bg-surface px-3">
-      <Link href="/" className="flex shrink-0 items-center gap-2 rounded-[6px] pr-1 focus-ring" aria-label="Preflight home">
+      <Link href="/" className="flex shrink-0 items-center gap-2 rounded-[6px] pr-1 focus-ring" aria-label="Orrery home">
         <Logo size={22} />
-        <span className="hidden text-[13.5px] font-semibold tracking-tight lg:inline">Preflight</span>
+        <span className="hidden text-[13.5px] font-semibold tracking-tight lg:inline">Orrery</span>
       </Link>
       <span className="h-5 w-px bg-border" />
       <DesignMenu />
