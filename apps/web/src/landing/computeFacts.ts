@@ -27,8 +27,15 @@ import { previewShape, type PreviewShape } from "../studio/previewShape";
 import { TEMPLATE_META, TEMPLATE_ORDER } from "../templateMeta";
 import { BRAND_ICONS } from "../brandIcons";
 
-const logoOf = (id: string) => (BRAND_ICONS[id] ? { viewBox: BRAND_ICONS[id].viewBox, body: BRAND_ICONS[id].body, ...(BRAND_ICONS[id].hex ? { hex: BRAND_ICONS[id].hex } : {}) } : undefined);
-type Logo = { viewBox: string; body: string; hex?: string };
+/** SVG marks and avatar images go to the landing; glyphs (not brands) fall back to the monogram. */
+function logoOf(id: string): Logo | undefined {
+  const i = BRAND_ICONS[id];
+  if (!i) return undefined;
+  if ("body" in i) return { viewBox: i.viewBox, body: i.body, ...(i.hex ? { hex: i.hex } : {}) };
+  if ("image" in i) return { image: i.image };
+  return undefined;
+}
+type Logo = { viewBox: string; body: string; hex?: string } | { image: string };
 
 export interface ScenarioFacts {
   name: string;
