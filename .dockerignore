@@ -1,0 +1,19 @@
+# Keep the build context small and free of local state.
+.git
+.github
+**/node_modules
+**/dist
+coverage
+out
+generated
+.preflight
+apps/web/test-results
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+docs/screenshots
+Dockerfile
+docker-compose.yml
+.dockerignore
