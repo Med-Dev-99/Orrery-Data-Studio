@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Shuffle } from "lucide-react";
-import { formatMoney, formatPct, Histogram } from "@preflight/core";
+import { formatMoney, formatPct, Histogram } from "@orrery/core";
 import { useStore } from "../store";
 import { SERIES } from "../ui";
 import { humanize } from "../glossary";
