@@ -1,7 +1,7 @@
 import { createElement, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
 /** Minimal client-side routing: "/" is the landing page, "/studio" the app. The servers fall back to index.html. */
-const EVENT = "preflight:navigate";
+const EVENT = "orrery:navigate";
 
 function subscribe(l: () => void) {
   window.addEventListener("popstate", l);
