@@ -5,6 +5,7 @@ import { HeroInstrument } from "./HeroInstrument";
 import { CountUp, rng, Scene, useInView, useTypewriter } from "./anim";
 import { makeStreamField, type StreamInput } from "./scenes";
 import { FlightRecorder } from "./FlightRecorder";
+import { OrreryScene } from "./OrreryScene";
 import { Departures } from "./Departures";
 import { Conveyor } from "./Conveyor";
 import { Anatomy } from "./Anatomy";
@@ -82,9 +83,9 @@ function Nav() {
   return (
     <header className={cn("sticky top-0 z-40 transition-[background-color,border-color]", scrolled ? "border-b border-border bg-background/85 backdrop-blur-md" : "border-b border-transparent")}>
       <nav className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 rounded-[6px] focus-ring" aria-label="Preflight home">
+        <Link href="/" className="flex items-center gap-2 rounded-[6px] focus-ring" aria-label="Orrery home">
           <Logo size={24} />
-          <span className="text-[16px] font-semibold tracking-tight">Preflight</span>
+          <span className="text-[16px] font-semibold tracking-tight">Orrery</span>
         </Link>
         <div className="hidden items-center gap-6 text-[13.5px] text-muted md:flex">
           <a href="#how" className="hover:text-foreground">How it works</a>
@@ -178,7 +179,7 @@ function Hero() {
                 before
               </Word>
               <svg className="pointer-events-none absolute -bottom-[0.18em] left-[-4%] h-[0.42em] w-[108%] overflow-visible" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden>
-                <path id="takeoff" d="M2 15 C 34 15, 62 14, 86 9 S 112 2, 118 1" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" pathLength={1} strokeDasharray="1" className="motion-safe:animate-[draw_1.1s_cubic-bezier(.5,0,.2,1)_0.85s_both]" vectorEffect="non-scaling-stroke" />
+                <path id="underline" d="M2 15 C 34 15, 62 14, 86 9 S 112 2, 118 1" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" pathLength={1} strokeDasharray="1" className="motion-safe:animate-[draw_1.1s_cubic-bezier(.5,0,.2,1)_0.85s_both]" vectorEffect="non-scaling-stroke" />
                 <circle r="3.2" fill="var(--accent)" opacity="0" className="motion-reduce:hidden">
                   <animateMotion dur="1.1s" begin="0.85s" fill="freeze" path="M2 15 C 34 15, 62 14, 86 9 S 112 2, 118 1" />
                   <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.8;1" dur="1.1s" begin="0.85s" fill="freeze" />
@@ -279,7 +280,7 @@ function Checklist() {
         <Reveal>
           <Eyebrow n="05">The checklist</Eyebrow>
           <h2 className="mt-4 mb-0 text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance sm:text-[46px]">
-            Every design gets a <span className="font-serif font-normal text-accent italic">preflight</span> check.
+            Every design answers the <span className="font-serif font-normal text-accent italic">same</span> questions.
           </h2>
           <p className="mt-6 mb-0 max-w-[460px] text-[16px] leading-relaxed text-muted">
             The questions on-call will ask at 19:30 on Black Friday, answered while the design is still a diagram, with numbers you can trace back to a source.
@@ -293,7 +294,7 @@ function Checklist() {
           <div ref={card} className="relative rounded-[6px] border border-border-strong bg-[color-mix(in_srgb,var(--surface)_70%,var(--background))] p-6 shadow-[0_24px_48px_-32px_rgb(27_26_23/0.35)] sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b-2 border-foreground pb-3">
               <div>
-                <div className="font-mono text-[11px] tracking-[0.14em] uppercase">Preflight checklist</div>
+                <div className="font-mono text-[11px] tracking-[0.14em] uppercase">Design checklist</div>
                 <div className="mt-1 font-mono text-[11px] text-muted">realtime-fraud · {pk.title} · simulated</div>
               </div>
               <span
@@ -519,7 +520,7 @@ function Templates() {
 
 function Terminal({ onDone }: { onDone: () => void }) {
   const [ref, inView] = useInView<HTMLDivElement>({ once: true, rootMargin: "0px 0px -20% 0px" });
-  const lines = ["$ preflight diff main.yaml pr.yaml --scenario baseline", "  comparing main with this pull request…", `  ${facts.ci.change}`, `✗ ${facts.ci.regressions} regression${facts.ci.regressions === 1 ? "" : "s"} · exit code 1`];
+  const lines = ["$ orrery diff main.yaml pr.yaml --scenario baseline", "  comparing main with this pull request…", `  ${facts.ci.change}`, `✗ ${facts.ci.regressions} regression${facts.ci.regressions === 1 ? "" : "s"} · exit code 1`];
   const { shown, done } = useTypewriter(lines, inView, { cps: 38, linePause: 420 });
   useEffect(() => {
     if (done) onDone();
@@ -573,7 +574,7 @@ function CI() {
               ) : (
                 <span className="spinner size-4 text-subtle" />
               )}
-              <span className="text-[14px] font-semibold">{ran ? `Preflight check ${ci.blocked ? "failed" : "passed"}` : "Preflight check running…"}</span>
+              <span className="text-[14px] font-semibold">{ran ? `Orrery check ${ci.blocked ? "failed" : "passed"}` : "Orrery check running…"}</span>
               <span className="ml-auto hidden font-mono text-[11px] text-subtle sm:inline">pull request · cost cut</span>
             </div>
             <div className="px-5 pt-4 pb-2">
@@ -626,22 +627,9 @@ function FinalCta() {
       <Reveal className="mx-auto max-w-[1200px]">
         <div className="relative overflow-hidden rounded-[16px] border border-white/[0.07] bg-[#141412] px-6 py-16 text-[#f3f2ee] sm:px-14 sm:py-20">
           <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" aria-hidden />
-          {/* Final approach: a runway in perspective, lights rushing in, a strobe running down the centreline. */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] overflow-hidden lg:block" aria-hidden>
-            <div className="absolute inset-x-[12%] top-[8%] h-32 rounded-full bg-accent/30 blur-3xl" />
-            <div className="absolute inset-x-0 top-[34%] h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-            <div className="absolute inset-x-0 top-[34%] bottom-0 [perspective:300px] [perspective-origin:50%_0%]">
-              <div className="absolute top-0 left-1/2 h-[300%] w-[210px] -translate-x-1/2 [transform-origin:50%_0%] [transform:rotateX(80deg)] [mask-image:linear-gradient(to_bottom,transparent,black_10%)]">
-                <div className="absolute inset-0 border-x border-white/20 bg-white/[0.04]" />
-                <div className="runway-lights absolute inset-y-0 -left-[8px] w-4 text-[#f3f2ee] [filter:drop-shadow(0_0_4px_currentColor)] motion-reduce:animate-none" />
-                <div className="runway-lights absolute inset-y-0 -right-[8px] w-4 text-[#f3f2ee] [filter:drop-shadow(0_0_4px_currentColor)] motion-reduce:animate-none" />
-                <div className="runway-lights absolute top-0 -left-[34px] h-[9%] w-4 text-accent [filter:drop-shadow(0_0_6px_currentColor)] motion-reduce:animate-none" />
-                <div className="runway-lights absolute top-0 -right-[34px] h-[9%] w-4 text-accent [filter:drop-shadow(0_0_6px_currentColor)] motion-reduce:animate-none" />
-                <div className="runway-center absolute inset-y-0 left-1/2 w-[6px] -translate-x-1/2 text-white/50 motion-reduce:animate-none" />
-                <div className="absolute inset-x-[18%] top-[8%] h-[3%] [background-image:repeating-linear-gradient(90deg,var(--accent)_0_10px,transparent_10px_18px)] opacity-80" />
-                <span className="absolute left-1/2 size-4 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_30px_10px_color-mix(in_srgb,var(--accent)_60%,transparent)] motion-safe:animate-[rabbit_1.3s_ease-in_infinite] motion-reduce:hidden" />
-              </div>
-            </div>
+          {/* An orrery at an angle: the product's namesake, every planet on its own clock. */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] overflow-hidden lg:block [mask-image:linear-gradient(to_right,transparent,black_30%)]" aria-hidden>
+            <OrreryScene className="absolute inset-0 h-full w-full" />
           </div>
           <div className="relative max-w-[680px]">
             <div className="font-mono text-[11px] tracking-[0.08em] text-white/50 uppercase">Before you provision anything</div>
@@ -671,7 +659,7 @@ function Footer() {
         <div className="max-w-sm">
           <div className="flex items-center gap-2">
             <Logo size={20} />
-            <span className="text-[14px] font-semibold tracking-tight">Preflight</span>
+            <span className="text-[14px] font-semibold tracking-tight">Orrery</span>
           </div>
           <p className="mt-3 mb-0 text-[12.5px] leading-relaxed text-muted">Design, simulate, verify and ship data architectures before you build them.</p>
         </div>
@@ -697,7 +685,7 @@ function Footer() {
 
 export function Landing() {
   useEffect(() => {
-    document.title = "Preflight · Break your data platform before production does";
+    document.title = "Orrery · Break your data platform before production does";
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
       document.documentElement.style.scrollBehavior = "";
