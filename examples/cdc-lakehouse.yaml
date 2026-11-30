@@ -1,0 +1,98 @@
+# Operational database replicated to a lakehouse within minutes (CDC + streaming), with nightly aggregates.
+version: 1
+name: cdc-lakehouse
+description: Orders database streamed into Iceberg with 10-minute freshness; nightly revenue aggregates.
+settings:
+  currency: USD
+  region: eu-central-1
+
+components:
+  orders_db:
+    type: postgres.wal
+    label: Orders database
+    params:
+      rate: 4k/s
+      recordSize: 900B
+      walRetention: 4h
+    data:
+      classification: pii
+      residency: eu
+
+  debezium:
+    type: debezium
+    label: Debezium connector
+    params:
+      tasks: 1
+      throughputPerTask: 8k/s
+
+  cdc_topic:
+    type: aws.msk
+    label: CDC topic
+    params:
+      partitions: 6
+      brokers: 3
+      retention: 1d
+
+  stream_merge:
+    type: compute.spark_streaming
+    label: Merge into lakehouse
+    params:
+      executors: 4
+      coresPerExecutor: 4
+      throughputPerCore: 1.5k/s
+      triggerInterval: 30s
+
+  orders_table:
+    type: apache.iceberg
+    label: orders (Iceberg)
+    params:
+      writers: 16
+      commitInterval: 30s
+      compaction: false
+      initialSize: 8TB
+
+  nightly_revenue:
+    type: aws.emr
+    label: Nightly revenue
+    params:
+      schedule: "0 1 * * *"
+      executors: 8
+      selectivity: 1%
+
+  revenue:
+    type: aws.s3
+    label: Revenue marts
+
+  finance_bi:
+    type: superset
+    label: Finance BI
+    params:
+      users: 40
+
+flows:
+  - orders_db -> debezium -> cdc_topic -> stream_merge -> orders_table
+  - orders_table -> nightly_revenue -> revenue -> finance_bi
+
+slos:
+  lakehouse_fresh:
+    type: freshness
+    target: orders_table
+    max: 10m
+  revenue_ready:
+    type: deadline
+    target: nightly_revenue
+    by: "04:00"
+  no_loss:
+    type: data_loss
+    max: 0
+
+scenarios:
+  flash_sale:
+    description: Order rate doubles for 3 hours
+    traffic:
+      spikes:
+        - { at: "11:00", duration: 3h, factor: 2 }
+  connector_down:
+    description: Kafka Connect cluster lost for 5 hours (longer than the WAL budget)
+    incidents:
+      - { type: outage, target: debezium, at: "09:00", duration: 5h }
