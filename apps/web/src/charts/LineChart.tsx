@@ -1,4 +1,4 @@
-import { formatNumber, formatSimClock } from "@preflight/core";
+import { formatNumber, formatSimClock } from "@orrery/core";
 
 export interface Series {
   name: string;
