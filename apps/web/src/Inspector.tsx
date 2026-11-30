@@ -16,7 +16,7 @@ import {
   residentResources,
   type ParamDef,
   type ResolvedComponent,
-} from "@preflight/core";
+} from "@orrery/core";
 import { ProductTile } from "./icons";
 import { useStore } from "./store";
 import { Badge, Button, Card, cn, InfoTip, Input, Meter, SectionLabel, Select, SEVERITY_TONE, Stat, Switch, Tip } from "./components/ui";
@@ -429,7 +429,7 @@ function Overview() {
   const kinds = arch?.components.map((c) => c.type.kind) ?? [];
   const serious = analysis?.review.findings.filter((f) => f.severity === "critical" || f.severity === "high").length ?? 0;
   const checks = [
-    { done: kinds.includes("source"), title: "Add a source", text: "Where data enters: app events, CDC from a database, devices, a SaaS API.", action: <Button size="sm" variant="ghost" className="mt-1 -ml-2 h-6 px-2 text-[11.5px]" onClick={() => window.dispatchEvent(new Event("preflight:quick-add"))}>Add a source</Button> },
+    { done: kinds.includes("source"), title: "Add a source", text: "Where data enters: app events, CDC from a database, devices, a SaaS API.", action: <Button size="sm" variant="ghost" className="mt-1 -ml-2 h-6 px-2 text-[11.5px]" onClick={() => window.dispatchEvent(new Event("orrery:quick-add"))}>Add a source</Button> },
     { done: kinds.some((k) => k !== "source"), title: "Add processing or storage", text: "A log, a stream processor, a database, a warehouse or a batch job." },
     { done: (arch?.flows.length ?? 0) > 0, title: "Connect the flow", text: "Drag from an output port (right) to an input port (left)." },
     { done: Object.keys(spec.slos ?? {}).length > 0, title: "Define an SLO", text: "Latency p99, freshness, a cost budget or zero data loss. Add one below." },
@@ -466,7 +466,7 @@ function Overview() {
           <Button size="sm" variant="ghost" className="mt-1 -ml-2 h-6 px-2 text-[11.5px]" onClick={() => st.setTab("yaml")}>Open the YAML tab</Button>
         </div>
       )}
-      <SectionLabel right={<span className="font-mono tabular">{done}/{checks.length}</span>}>Preflight checklist</SectionLabel>
+      <SectionLabel right={<span className="font-mono tabular">{done}/{checks.length}</span>}>Design checklist</SectionLabel>
       <ul className="m-0 list-none p-0">
         {checks.map((c) => (
           <CheckItem key={c.title} {...c} />
