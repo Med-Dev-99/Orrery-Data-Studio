@@ -12,11 +12,12 @@ push to main
   ├─ Secret scan ────────────────── gitleaks over the full git history (.gitleaksignore: reviewed false positives)
   └─ Docker image ───────────────── build once → smoke test (19 checks, production hardening)
         │                            → Grype CVE scan (fixable High/Critical fail the build)
-        │                            → publish ghcr.io/med-dev-99/orrery-data-studio:<sha> + :latest
+        │                            → publish ghcr.io/med-dev-99/orrery-data-studio:<sha> + :latest, read its digest
         ▼
      Deploy (environment: production)
         ssh orrery-deploy@VPS ──▶ orrery-gateway (root-owned, the only command the key can run)
-                                    image:    checksum, size limit, tag check, OCI label check, docker load
+                                    pull:     docker pull ghcr.io/med-dev-99/orrery-data-studio@sha256:<digest>,
+                                              tag orrery-studio:<sha>, OCI label check
                                     activate: blue/green switch, verified through the real proxy
         then: https://orrery.mohamedelkorchi.com/api/health must report the commit SHA
 ```
@@ -48,10 +49,16 @@ is healthy and reports the right revision from `/api/health`, the gateway waits 
 then stops the old release. It then checks the site through the proxy itself. If that check fails, it restarts the
 old release and removes the new one. The last 3 images are kept for rollbacks.
 
-**What the CI key can do:** only the gateway's four commands (`status`, `image`, `activate`, `rollback`). An uploaded
-archive is rejected unless it contains exactly `orrery-studio:<revision>` with this repository's source label and that
-revision, so the key can never replace another image on the host (FIREBRIDGE's or the portfolio's) or run anything
-else. Verified after setup: any other command is rejected and an interactive shell is refused.
+**What the CI key can do:** only the gateway's five commands (`status`, `pull`, `image`, `activate`, `rollback`).
+`pull` only takes a digest: the repository (`ghcr.io/med-dev-99/orrery-data-studio`) is fixed in the gateway, and the
+pulled image must carry this repository's source label and the revision being deployed. An uploaded archive
+(`image`, used by break-glass releases) is rejected unless it contains exactly `orrery-studio:<revision>` with the same
+labels. So the key can never replace another image on the host (FIREBRIDGE's or the portfolio's) or run anything else.
+Verified after setup: any other command is rejected and an interactive shell is refused.
+
+**Why pull and not upload:** the VPS downloads at ~45 MB/s but receives uploads at ~50 KB/s from GitHub's runners
+(0.5 MB/s from a laptop). The 118 MB image took 11 s to pull instead of ~40 minutes to upload. The GHCR package must
+stay **public** (it is, like the repository) so the server can pull without credentials.
 
 **The AI architect is off in production on purpose.** `/api/agent` would spend the server's Anthropic key for anyone
 on the internet, so the service gets no `ANTHROPIC_API_KEY`. The panel explains that it needs a key; the simulator,
@@ -92,7 +99,7 @@ review, optimizer, exports and everything else run in the visitor's browser. Run
 
 ```bash
 git push                        # CI tests, scans and deploys main automatically
-npm run deploy                  # break-glass deploy from this machine (root SSH, same gateway and checks)
+npm run deploy                  # break-glass deploy from this machine (uploads the archive: ~4 min; same checks)
 npm run server:setup            # after changing deploy/server/* (gateway or compose file)
 docker compose up -d --build    # local container on http://localhost:4173 (not production)
 ```
