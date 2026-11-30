@@ -28,9 +28,9 @@ export default function Studio() {
 
   useEffect(() => {
     useStore.getState().boot();
-    document.title = "Studio · Preflight";
+    document.title = "Studio · Orrery";
     return () => {
-      document.title = "Preflight · Break your data platform before production does";
+      document.title = "Orrery · Break your data platform before production does";
     };
   }, []);
 
@@ -109,10 +109,10 @@ export default function Studio() {
         st.setShortcutsOpen(true);
       } else if (!mod && !e.altKey && (e.key === "n" || e.key === "N")) {
         e.preventDefault();
-        window.dispatchEvent(new Event("preflight:add-note"));
+        window.dispatchEvent(new Event("orrery:add-note"));
       } else if (!mod && !e.altKey && (e.key === "a" || e.key === "A")) {
         e.preventDefault();
-        window.dispatchEvent(new Event("preflight:quick-add"));
+        window.dispatchEvent(new Event("orrery:quick-add"));
       } else if (e.key === "[" && !mod) {
         e.preventDefault();
         st.setPanels({ library: !st.libraryOpen });
