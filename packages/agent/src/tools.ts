@@ -27,15 +27,15 @@ import {
   type ArchitectureSpec,
   type MonteCarloResult,
   type ResolvedArchitecture,
-} from "@preflight/core";
-import { generate, TARGETS, type Target } from "@preflight/codegen";
+} from "@orrery/core";
+import { generate, TARGETS, type Target } from "@orrery/codegen";
 
 /** Shared tool layer: the in-app architect agent and the MCP server expose exactly these operations. */
 
 export const toolSchemas = {
   list_component_types: z.object({ family: z.string().optional().describe("Optional family filter: source, ingest, stream, compute, batch, storage, warehouse, orchestrator, serving, governance") }),
   describe_component_type: z.object({ type: z.string().describe('Component type id, e.g. "stream.kafka"') }),
-  validate_architecture: z.object({ spec_yaml: z.string().describe("Complete Preflight architecture spec in YAML") }),
+  validate_architecture: z.object({ spec_yaml: z.string().describe("Complete Orrery architecture spec in YAML") }),
   analyze_architecture: z.object({
     spec_yaml: z.string(),
     scenario: z.string().optional().describe("Scenario name (default baseline)"),
@@ -63,7 +63,7 @@ export type ToolName = keyof typeof toolSchemas;
 
 export const toolDescriptions: Record<ToolName, string> = {
   list_component_types:
-    "List the component types Preflight can simulate (type id, what it models, key parameters with defaults, ports). Call once before writing specs; never invent types or parameters.",
+    "List the component types Orrery can simulate (type id, what it models, key parameters with defaults, ports). Call once before writing specs; never invent types or parameters.",
   describe_component_type: "Full parameter list of one component type, including advanced parameters, failure modes and price sources.",
   validate_architecture: "Parse and validate a spec. Returns errors with paths, or a short summary when valid. Validate after every edit.",
   analyze_architecture:
