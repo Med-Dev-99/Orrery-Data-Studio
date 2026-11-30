@@ -1,1 +1,1 @@
-{ "name": "@preflight/codegen", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts" }, "dependencies": { "@preflight/core": "*", "yaml": "^2.9.1" } }
+{ "name": "@orrery/codegen", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts" }, "dependencies": { "@orrery/core": "*", "yaml": "^2.9.1" } }
