@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { analyze, compareArchitectures, monteCarlo, parseArchitectureYaml, review, type ArchitectureSpec, type CompareResult, type MonteCarloResult } from "@preflight/core";
+import { analyze, compareArchitectures, monteCarlo, parseArchitectureYaml, review, type ArchitectureSpec, type CompareResult, type MonteCarloResult } from "@orrery/core";
 import { createToolContext, runTool, SPEC_FORMAT, summarizeToolResult, toolDescriptions, toolSchemas, type ToolName } from "./tools";
 
 /** Default model: the most capable generally available Claude model for long, tool-heavy reasoning. */
@@ -58,12 +58,12 @@ export interface DesignResult {
   model: string;
 }
 
-const SYSTEM_PROMPT = `You are Preflight's principal data-platform architect. You design data architectures and prove them with Preflight's simulator before anyone builds them.
+const SYSTEM_PROMPT = `You are Orrery's principal data-platform architect. You design data architectures and prove them with Orrery's simulator before anyone builds them.
 
 How you work:
 1. Read the requirements. Identify sources and volumes, latency/freshness/deadline targets, data classes and residency (GDPR), cloud and tooling constraints, and the budget. When something is missing, make a reasonable, explicit assumption instead of stopping to ask; every assumption goes into the ADR.
 2. Call list_component_types once. Use only those component types and parameters.
-3. Draft two or three genuinely different candidates (for example managed streaming vs serverless vs batch-first, or two warehouse strategies). Each is a complete Preflight spec that encodes the requirements as SLOs (latency, freshness, deadline, data_loss, cost) and includes at least one stress scenario (a traffic spike) and one failure scenario (an outage of the most critical component).
+3. Draft two or three genuinely different candidates (for example managed streaming vs serverless vs batch-first, or two warehouse strategies). Each is a complete Orrery spec that encodes the requirements as SLOs (latency, freshness, deadline, data_loss, cost) and includes at least one stress scenario (a traffic spike) and one failure scenario (an outage of the most critical component).
 4. For every candidate: validate_architecture, analyze_architecture, review_architecture (apply the fixes that make sense), optimize_architecture, then simulate_architecture on the stress scenario. Iterate until its SLOs pass in at least 90% of Monte Carlo runs, or until you can explain why they cannot.
 5. Call submit_design once with every candidate's final spec, your recommendation and an ADR in Markdown: context, decision, alternatives compared with the numbers from your simulations (cost ranges, SLO pass rates), risks, and the assumptions to validate (which parameters to calibrate first).
 
@@ -105,7 +105,7 @@ function describeCall(name: string, input: Record<string, unknown>): string {
 
 /**
  * Designs 2-3 candidate architectures for the requirements, verifies each with the simulator through tools,
- * and returns them ranked with an ADR. The model proposes; Preflight's simulator judges.
+ * and returns them ranked with an ADR. The model proposes; Orrery's simulator judges.
  */
 export async function designArchitecture(requirements: string, opts: ArchitectOptions = {}): Promise<DesignResult> {
   const client = opts.client ?? new Anthropic();
