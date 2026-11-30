@@ -1,5 +1,5 @@
 import facts from "./facts.json";
-import { readableOn } from "../color";
+import { logoFill, logoTileStyle } from "../color";
 
 const ITEM = 236; // tile width + gap, px
 const SPEED = 70; // px per second
@@ -11,9 +11,17 @@ function Track({ layer }: { layer: "vendor" | "model" }) {
       <div className="flex w-max gap-3 motion-safe:animate-[belt_linear_infinite]" style={{ animationDuration: `${(facts.conveyor.length * ITEM) / SPEED}s` }}>
         {items.map((p, i) => (
           <div key={i} className="flex w-[224px] shrink-0 items-center gap-2.5 rounded-[8px] border border-border bg-surface px-3 py-2.5 shadow-node" aria-hidden={i >= facts.conveyor.length || undefined}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] text-[9.5px] leading-none font-bold tracking-tight" style={{ background: p.color, color: readableOn(p.color) }}>
-              {p.mark}
-            </span>
+            {"logo" in p && p.logo ? (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] border" style={logoTileStyle(p.logo.hex)}>
+                <svg viewBox="0 0 24 24" className="size-[18px]" fill={logoFill(p.logo.hex)} aria-hidden>
+                  <path d={p.logo.path} />
+                </svg>
+              </span>
+            ) : (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-[7px] border text-[9.5px] leading-none font-bold tracking-tight" style={{ ...logoTileStyle(p.color), color: logoFill(p.color) }}>
+                {p.mark}
+              </span>
+            )}
             <span className="grid min-w-0">
               <span className="truncate text-[13px] font-semibold">{p.title}</span>
               {layer === "vendor" ? <span className="truncate text-[11px] text-muted">{p.vendor}</span> : <span className="truncate font-mono text-[10px] tracking-[0.06em] text-accent uppercase">→ {p.model}</span>}
