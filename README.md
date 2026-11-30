@@ -1,11 +1,11 @@
-# Preflight Data Studio
+# Orrery Data Studio
 
 **Break your data platform before production does.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Preflight is an architecture simulator for data engineers and data architects. You describe an architecture (or import the one you
-already run); Preflight simulates it under realistic traffic, incidents and growth, shows what breaks and what it
+Orrery is an architecture simulator for data engineers and data architects. You describe an architecture (or import the one you
+already run); Orrery simulates it under realistic traffic, incidents and growth, shows what breaks and what it
 costs, finds the cheapest configuration that meets your SLOs, generates the infrastructure and pipeline code, and
 checks every pull request for behavioural regressions. An AI architect (Claude) designs candidates and must prove
 every claim with the simulator.
@@ -35,22 +35,22 @@ every claim with the simulator.
 Requirements: Docker 24+ (Docker Compose v2 for the compose route).
 
 ```bash
-git clone https://github.com/Med-Dev-99/Preflight-Data-Studio.git
-cd Preflight-Data-Studio
+git clone https://github.com/Med-Dev-99/Orrery-Data-Studio.git
+cd Orrery-Data-Studio
 docker compose up -d --build       # http://localhost:4173 (landing) · http://localhost:4173/studio
 ```
 
 To enable the AI architect, export `ANTHROPIC_API_KEY` before `docker compose up`. Change the host port with
-`PREFLIGHT_HOST_PORT=8080 docker compose up -d`.
+`ORRERY_HOST_PORT=8080 docker compose up -d`.
 
 The image's entrypoint is the CLI, so the same image runs any command or the MCP server:
 
 ```bash
-docker build -t preflight-data-studio .
-docker run --rm -p 4173:4173 preflight-data-studio                                   # studio (default command)
-docker run --rm -v "$PWD/examples:/work:ro" preflight-data-studio review /work/realtime-fraud.yaml
-docker run --rm -v "$PWD/examples:/work:ro" preflight-data-studio simulate /work/realtime-fraud.yaml -s black_friday -n 30
-docker run --rm -i preflight-data-studio mcp                                         # MCP over stdio
+docker build -t orrery-data-studio .
+docker run --rm -p 4173:4173 orrery-data-studio                                   # studio (default command)
+docker run --rm -v "$PWD/examples:/work:ro" orrery-data-studio review /work/realtime-fraud.yaml
+docker run --rm -v "$PWD/examples:/work:ro" orrery-data-studio simulate /work/realtime-fraud.yaml -s black_friday -n 30
+docker run --rm -i orrery-data-studio mcp                                         # MCP over stdio
 ```
 
 The container runs as a non-root user, has a healthcheck on `/api/health`, and the compose service uses a read-only
@@ -61,8 +61,8 @@ filesystem with `no-new-privileges`.
 **Requirements:** Node.js 22 or newer (tested on 23.11), npm 10+, Git. No database or cloud account needed.
 
 ```bash
-git clone https://github.com/Med-Dev-99/Preflight-Data-Studio.git
-cd Preflight-Data-Studio
+git clone https://github.com/Med-Dev-99/Orrery-Data-Studio.git
+cd Orrery-Data-Studio
 npm ci --legacy-peer-deps          # the flag is required (npm's resolver trips on vitest peer sets)
 ```
 
@@ -80,10 +80,10 @@ alongside if you need the `/api/agent` endpoint.
 
 ```bash
 npx tsx apps/cli/src/main.ts --help
-alias preflight="npx tsx apps/cli/src/main.ts"   # optional shortcut used in the examples below
+alias orrery="npx tsx apps/cli/src/main.ts"   # optional shortcut used in the examples below
 ```
 
-**Optional: AI architect.** Export an Anthropic API key before `npm run serve` (studio) or `preflight design` (CLI):
+**Optional: AI architect.** Export an Anthropic API key before `npm run serve` (studio) or `orrery design` (CLI):
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -105,18 +105,18 @@ whole design in the URL.
 
 ```bash
 npm ci --legacy-peer-deps
-alias preflight="npx tsx apps/cli/src/main.ts"
+alias orrery="npx tsx apps/cli/src/main.ts"
 
-preflight review   examples/realtime-fraud.yaml                       # design review with auto-fixes
-preflight simulate examples/realtime-fraud.yaml -s black_friday -n 30 # Monte Carlo: SLO pass probabilities, cost ranges
-preflight optimize examples/realtime-fraud.yaml --verify 6 --write /tmp/opt.yaml
-preflight diff     examples/realtime-fraud.yaml /tmp/opt.yaml         # the PR comment CI would post
-preflight generate examples/realtime-fraud.yaml --out generated/      # Terraform, Compose, Kafka, alerts, runbooks, ADR
+orrery review   examples/realtime-fraud.yaml                       # design review with auto-fixes
+orrery simulate examples/realtime-fraud.yaml -s black_friday -n 30 # Monte Carlo: SLO pass probabilities, cost ranges
+orrery optimize examples/realtime-fraud.yaml --verify 6 --write /tmp/opt.yaml
+orrery diff     examples/realtime-fraud.yaml /tmp/opt.yaml         # the PR comment CI would post
+orrery generate examples/realtime-fraud.yaml --out generated/      # Terraform, Compose, Kafka, alerts, runbooks, ADR
 
-preflight hosting  examples/selfhosted-saas.yaml                      # three Hetzner servers: fit, disk runway, backups, TCO
-preflight generate examples/selfhosted-saas.yaml -t selfhost -o out/  # Compose per server, Caddy, restic, Ansible, Terraform
+orrery hosting  examples/selfhosted-saas.yaml                      # three Hetzner servers: fit, disk runway, backups, TCO
+orrery generate examples/selfhosted-saas.yaml -t selfhost -o out/  # Compose per server, Caddy, restic, Ansible, Terraform
 
-npm run build:web && preflight serve                                  # home page http://127.0.0.1:4173, studio at /studio
+npm run build:web && orrery serve                                  # home page http://127.0.0.1:4173, studio at /studio
 ```
 
 What you will see on the fraud example: the analytic estimate says the fraud-alert p99 is 932 ms, yet Monte Carlo shows
@@ -139,7 +139,7 @@ collector buffering for 8 minutes and then dropping 1.2M events.
 | **447 products, 50 physics models** | Build with the products you actually run: Amazon MSK, Confluent Cloud, WarpStream, Event Hubs, Kinesis, Pub/Sub, Flink, Dataflow, Lambda, Cloud Run, Claude, DynamoDB, Cosmos DB, Bigtable, ClickHouse, OpenSearch, Pinecone, Snowflake, BigQuery, Databricks, Athena, Redshift, Airflow, Dagster, dbt, Looker, Hetzner, DigitalOcean, OVHcloud, Caddy, Traefik, Cloudflare, Coolify, k3s, restic, Prometheus, Grafana, Tailscale and 400 more across AWS, Google Cloud, Azure, SaaS and self-hosted. Each product is a behaviour model with real mechanics (Kafka partitions & retention, Kinesis 1 MB/s shards, DynamoDB 1,000 WCU partitions, search refresh intervals, Snowflake credits & concurrency, BigQuery on-demand vs slots, Iceberg small files, Firehose 5 KB billing, SaaS API quotas, LLM token limits) plus the vendor's own defaults and prices, each labelled with its source. |
 | **Self-hosting, for real** | Servers are components. Place self-hosted products on a VPS, a dedicated server or a home lab and the simulator shares its vCPUs (noisy neighbours), memory (OOM kills), disk (fills up) and traffic quota (overage) between them; server outages take every resident down. Backups get RPO/RTO, ops hours become cost, and the review checks offsite backups, exposed databases, monitoring and VPN access. ~75 plans with sourced prices. See [docs/SELFHOSTING.md](docs/SELFHOSTING.md). |
 | **Brownfield first** | Build the twin from dbt artifacts (measured durations), Terraform state (with wiring) or OpenLineage events; calibrate it with load tests (USL fit), production observations, backtests and FOCUS billing exports. |
-| **Simulator-verified AI** | The architect agent drafts 2–3 candidates and runs validate → analyze → review → optimize → Monte Carlo on each before it may submit. Preflight re-verifies what it submits. |
+| **Simulator-verified AI** | The architect agent drafts 2–3 candidates and runs validate → analyze → review → optimize → Monte Carlo on each before it may submit. Orrery re-verifies what it submits. |
 | **Ships** | Terraform (canonical `terraform fmt` output), a self-host bundle (Compose per server, Caddy/NGINX, restic backups with systemd timers, Prometheus alerts, Ansible, cloud-init, Hetzner/DigitalOcean/Linode Terraform, runbook), a laptop-sized Docker Compose replica with a traffic generator and a measuring consumer whose CSV feeds the backtest, Kafka topics, k8s manifests, dbt, Airflow, Dagster, Prometheus alerts with SLO-derived thresholds, Grafana, runbooks, ADRs. |
 | **Lives in your workflow** | CLI, web studio, MCP server for Claude Code / Cursor, and a GitHub Action that comments the behaviour diff on every PR. |
 
@@ -152,8 +152,8 @@ collector buffering for 8 minutes and then dropping 1.2M events.
 | `packages/importers` | dbt, Terraform state, OpenLineage importers + format detection. |
 | `packages/agent` | The AI architect (Claude, tool runner over the simulator) and the shared tool layer. |
 | `packages/mcp` | MCP server exposing the tools, resources (catalog, JSON Schema, examples) and a design prompt. |
-| `apps/cli` | `preflight` CLI and the studio server (`serve`, `/api/agent` SSE). |
-| `apps/web` | Home page (`/`) and studio (`/studio`, React, Tailwind CSS v4, Radix): start screen (blank canvas, templates, import, AI architect, designs saved in the browser), first-run guided tour, glossary, whiteboard canvas with sticky notes, quick-add (double-click or drop a connection on empty space) and semantic zoom, searchable product library, ⌘K command palette, server frames, preflight checklist and goal editor, live analysis, simulation replay, 30-run uncertainty, hosting report, cost cutter, GDPR, export, AI architect. |
+| `apps/cli` | `orrery` CLI and the studio server (`serve`, `/api/agent` SSE). |
+| `apps/web` | Home page (`/`) and studio (`/studio`, React, Tailwind CSS v4, Radix): start screen (blank canvas, templates, import, AI architect, designs saved in the browser), first-run guided tour, glossary, whiteboard canvas with sticky notes, quick-add (double-click or drop a connection on empty space) and semantic zoom, searchable product library, ⌘K command palette, server frames, design checklist and goal editor, live analysis, simulation replay, 30-run uncertainty, hosting report, cost cutter, GDPR, export, AI architect. |
 | `integrations/github-action` | Architecture CI. |
 | `examples/` | Six reference architectures (one self-hosted) + sample dbt/Terraform/OpenLineage/billing/load-test data. |
 | `docs/` | [Engine & assumptions](docs/ENGINE.md) · [Spec reference](docs/SPEC.md) · [Self-hosting](docs/SELFHOSTING.md) · [AI & MCP](docs/AI.md) · [Roadmap](docs/ROADMAP.md) |
@@ -181,9 +181,9 @@ collector buffering for 8 minutes and then dropping 1.2M events.
 
 ```bash
 export ANTHROPIC_API_KEY=...        # or: ant auth login
-preflight design "Mobile payments, 15k events/s, 3x Black Friday peaks, fraud alerts < 2 s p99, finance report by 06:00, EU data stays in the EU, ≤ €20k/month"
+orrery design "Mobile payments, 15k events/s, 3x Black Friday peaks, fraud alerts < 2 s p99, finance report by 06:00, EU data stays in the EU, ≤ €20k/month"
 
-claude mcp add preflight -- npx tsx /path/to/repo/apps/cli/src/main.ts mcp   # Claude Code can now simulate before it changes infra
+claude mcp add orrery -- npx tsx /path/to/repo/apps/cli/src/main.ts mcp   # Claude Code can now simulate before it changes infra
 ```
 
 The agent uses Claude Opus 5.5 (`claude-opus-5-5`) through the Messages API tool runner with streaming, prompt
@@ -192,7 +192,7 @@ see [docs/AI.md](docs/AI.md).
 
 ## Honest limits
 
-Preflight's numbers are **model estimates**. Defaults come from public list prices and engineering heuristics, each
+Orrery's numbers are **model estimates**. Defaults come from public list prices and engineering heuristics, each
 labelled with its source and confidence; uncertain defaults are sampled in Monte Carlo so ranges stay honest. The
 engine is a fluid/queueing model, not a packet-level emulator: it captures throughput, queueing, backpressure,
 batching, failures and billing, but not query plans, GC pauses or network topology. Calibrate the components that
