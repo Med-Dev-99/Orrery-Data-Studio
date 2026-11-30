@@ -16,7 +16,7 @@ export function ImportDialog() {
         <div className="min-w-0 flex-1">
           <div className="eyebrow">Import</div>
           <h2 className="mt-1 mb-0.5 text-[17px] font-semibold tracking-tight">Bring the stack you run today</h2>
-          <p className="m-0 text-[12.5px] text-muted">Preflight builds a design from your files, as a new design. Nothing is uploaded.</p>
+          <p className="m-0 text-[12.5px] text-muted">Orrery builds a design from your files, as a new design. Nothing is uploaded.</p>
         </div>
         <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
           <X size={15} />
