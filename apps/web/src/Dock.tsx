@@ -37,7 +37,7 @@ export const TABS: TabDef[] = [
 
 function loadHeight(): number {
   try {
-    const v = Number(localStorage.getItem("preflight-dock-height"));
+    const v = Number(localStorage.getItem("orrery-dock-height"));
     return Number.isFinite(v) && v >= 180 ? Math.min(v, 720) : 300;
   } catch {
     return 300;
@@ -93,7 +93,7 @@ export function Dock() {
           onPointerUp={() => {
             drag.current = null;
             try {
-              localStorage.setItem("preflight-dock-height", String(height));
+              localStorage.setItem("orrery-dock-height", String(height));
             } catch {
               /* ignore */
             }
