@@ -1,4 +1,4 @@
-import type { ArchitectureSpec, ComponentSpec, FlowSpec, SloSpec } from "@preflight/core";
+import type { ArchitectureSpec, ComponentSpec, FlowSpec, SloSpec } from "@orrery/core";
 
 interface DbtNode {
   unique_id: string;
