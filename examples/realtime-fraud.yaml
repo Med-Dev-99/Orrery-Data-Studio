@@ -1,5 +1,5 @@
 # Real-time fraud detection for a mobile payments app.
-# Try:  preflight simulate examples/realtime-fraud.yaml --scenario black_friday --runs 30
+# Try:  orrery simulate examples/realtime-fraud.yaml --scenario black_friday --runs 30
 version: 1
 name: realtime-fraud
 description: Mobile payment events scored for fraud in < 2 s, archived in a lakehouse, daily ML features by 05:00.
