@@ -1,3 +1,5 @@
 # gitleaks false positives, one fingerprint per line (commit:file:rule:line).
 # Catalog parameter id `scanThroughput2XS` (a field named "key"), not a credential.
 796e8fd22b4c9ba9cb2d24f7fe1f7f4d6851cf4d:packages/core/src/catalog/defs/warehouses.ts:generic-api-key:134
+# The deployment guide quotes that same line when explaining this false positive.
+5691195860c362a7e68e9c5014be30572e6500ae:docs/DEPLOYMENT_GUIDE.md:generic-api-key:717
