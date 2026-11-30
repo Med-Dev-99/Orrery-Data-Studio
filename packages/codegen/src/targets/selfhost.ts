@@ -12,7 +12,7 @@ import {
   type HostingReport,
   type ResolvedComponent,
   type ServerReport,
-} from "@preflight/core";
+} from "@orrery/core";
 import { block, raw, renderAll, type HclBlock } from "../hcl";
 import { header, type GenContext } from "../sizing";
 
@@ -59,7 +59,7 @@ const hostVar = (serverId: string) => `HOST_${envName(serverId)}`;
 
 const MONITORING_IMAGES = ["prom/prometheus", "victoriametrics/victoria-metrics"];
 
-/** systemd OnCalendar from the schedule forms Preflight accepts (cron 5-field, @hourly/@daily, "every Nm/h"). */
+/** systemd OnCalendar from the schedule forms Orrery accepts (cron 5-field, @hourly/@daily, "every Nm/h"). */
 export function onCalendar(schedule: string): { calendar: string; note?: string } {
   const s = schedule.trim();
   if (!s || s === "@daily") return { calendar: "*-*-* 03:00:00" };
@@ -450,7 +450,7 @@ class Gen {
       case "aws.s3":
         return { repo: `s3:s3.amazonaws.com/\${S3_BUCKET}/${path}`, env: { ...env, S3_BUCKET: "", AWS_ACCESS_KEY_ID: "", AWS_SECRET_ACCESS_KEY: "" }, note: "Amazon S3" };
       case "gcp.gcs":
-        return { repo: `gs:\${GCS_BUCKET}:/${path}`, env: { ...env, GCS_BUCKET: "", GOOGLE_PROJECT_ID: "", GOOGLE_APPLICATION_CREDENTIALS: "/etc/preflight/gcs.json" }, note: "Google Cloud Storage" };
+        return { repo: `gs:\${GCS_BUCKET}:/${path}`, env: { ...env, GCS_BUCKET: "", GOOGLE_PROJECT_ID: "", GOOGLE_APPLICATION_CREDENTIALS: "/etc/orrery/gcs.json" }, note: "Google Cloud Storage" };
       default:
         return { repo: `\${RESTIC_REPOSITORY}`, env: { ...env, RESTIC_REPOSITORY: "" }, note: dest ? `${dest.label} (set RESTIC_REPOSITORY)` : "offsite repository (set RESTIC_REPOSITORY)" };
     }
@@ -477,7 +477,7 @@ class Gen {
         `${compose} exec -T ${svc} pg_basebackup -U "\${PGUSER:-app}" -D - -Ft -X none -z | restic backup ${tag} --stdin --stdin-filename ${svc}-base.tar.gz`,
         `restic backup ${tag} --tag wal /srv/${this.project}/${svc}-wal`,
       ];
-      files[`${dir}/systemd/${name}-wal.service`] = unit(`Ship archived WAL of ${of.label}`, `/opt/${this.project}/backup/${name}-wal.sh`, "/etc/preflight/backup.env");
+      files[`${dir}/systemd/${name}-wal.service`] = unit(`Ship archived WAL of ${of.label}`, `/opt/${this.project}/backup/${name}-wal.sh`, "/etc/orrery/backup.env");
       files[`${dir}/systemd/${name}-wal.timer`] = timer(`Ship WAL every ${formatDuration(Math.max(60, num(b.params, "archiveInterval", 60)))}`, `*:0/${Math.max(1, Math.round(num(b.params, "archiveInterval", 60) / 60))}`);
       files[`${dir}/backup/${name}-wal.sh`] = script(`WAL shipping for ${of.label}`, r, [`restic backup ${tag} --tag wal /srv/${this.project}/${svc}-wal --quiet`, `find /srv/${this.project}/${svc}-wal -type f -mmin +1440 -delete`]);
     } else if (method === "pg_dump") body = [`${compose} exec -T ${svc} pg_dumpall -U "\${PGUSER:-app}" | restic backup ${tag} --stdin --stdin-filename ${svc}.sql`];
@@ -497,7 +497,7 @@ class Gen {
     files[`${dir}/backup/${name}.sh`] = script(`${b.label}${of ? ` of ${of.label}` : ""} → ${r.note}`, r, body, this.heartbeat ? `HEALTHCHECK_URL_${envName(b.id)}` : undefined, name);
     const sched = str(b.params, "schedule", "0 3 * * *");
     const cal = onCalendar(sched);
-    files[`${dir}/systemd/${name}.service`] = unit(`${b.label}`, `/opt/${this.project}/backup/${name}.sh`, "/etc/preflight/backup.env");
+    files[`${dir}/systemd/${name}.service`] = unit(`${b.label}`, `/opt/${this.project}/backup/${name}.sh`, "/etc/orrery/backup.env");
     files[`${dir}/systemd/${name}.timer`] = timer(`${b.label} (${sched})`, cal.calendar, cal.note);
     for (const k of Object.keys(r.env)) this.secret(s.id, k);
     if (this.heartbeat) this.secret(s.id, `HEALTHCHECK_URL_${envName(b.id)}`);
@@ -532,7 +532,7 @@ class Gen {
     ];
     for (const b of this.arch.components.filter((c) => c.typeId === "ops.backup")) {
       const every = Math.max(3600, (onCalendar(str(b.params, "schedule", "0 3 * * *")).calendar.includes("0/") ? 3600 : 86400));
-      rules.push({ alert: `BackupStale_${envName(b.id)}`, expr: `time() - preflight_backup_last_success_timestamp{job_name="${slug(b.id)}"} > ${Math.round(every * 1.5)}`, labels: { severity: "critical" }, annotations: { summary: `${b.label} has not succeeded for 1.5 periods` } });
+      rules.push({ alert: `BackupStale_${envName(b.id)}`, expr: `time() - orrery_backup_last_success_timestamp{job_name="${slug(b.id)}"} > ${Math.round(every * 1.5)}`, labels: { severity: "critical" }, annotations: { summary: `${b.label} has not succeeded for 1.5 periods` } });
     }
     return `${header(this.ctx, "Prometheus alert rules")}\n${stringify({ groups: [{ name: "servers", rules }] })}`;
   }
@@ -541,16 +541,16 @@ class Gen {
   ansible(): Record<string, string> {
     const hosts: Record<string, unknown> = {};
     for (const s of this.report.servers) {
-      hosts[slug(s.id)] = { ansible_host: `{{ lookup('env', '${hostVar(s.id)}_PUBLIC') | default('${slug(s.id)}.example.com', true) }}`, private_ip: `{{ lookup('env', '${hostVar(s.id)}') }}`, preflight_server: s.id };
+      hosts[slug(s.id)] = { ansible_host: `{{ lookup('env', '${hostVar(s.id)}_PUBLIC') | default('${slug(s.id)}.example.com', true) }}`, private_ip: `{{ lookup('env', '${hostVar(s.id)}') }}`, orrery_server: s.id };
     }
     const inventory = { all: { vars: { ansible_user: "deploy", project: this.project, project_dir: `/opt/${this.project}` }, hosts } };
     const tasks: Array<Record<string, unknown>> = [
       { name: "Upgrade packages", "ansible.builtin.apt": { update_cache: true, upgrade: "safe" } },
       { name: "Base packages", "ansible.builtin.apt": { name: ["ca-certificates", "curl", "ufw", "unattended-upgrades", "restic", "jq", "chrony"], state: "present" } },
       { name: "Automatic security updates", "ansible.builtin.copy": { dest: "/etc/apt/apt.conf.d/20auto-upgrades", content: 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' } },
-      { name: "Harden SSH", "ansible.builtin.copy": { dest: "/etc/ssh/sshd_config.d/10-preflight.conf", content: "PasswordAuthentication no\nPermitRootLogin prohibit-password\nKbdInteractiveAuthentication no\nMaxAuthTries 3\n" }, notify: "restart ssh" },
+      { name: "Harden SSH", "ansible.builtin.copy": { dest: "/etc/ssh/sshd_config.d/10-orrery.conf", content: "PasswordAuthentication no\nPermitRootLogin prohibit-password\nKbdInteractiveAuthentication no\nMaxAuthTries 3\n" }, notify: "restart ssh" },
       { name: "Swap file (OOM cushion)", "ansible.builtin.shell": "fallocate -l {{ swap_gb }}G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab", args: { creates: "/swapfile" }, when: "swap_gb | int > 0" },
-      { name: "Kernel settings for databases", "ansible.posix.sysctl": { name: "{{ item.key }}", value: "{{ item.value }}", sysctl_file: "/etc/sysctl.d/90-preflight.conf" }, loop: "{{ sysctls | dict2items }}" },
+      { name: "Kernel settings for databases", "ansible.posix.sysctl": { name: "{{ item.key }}", value: "{{ item.value }}", sysctl_file: "/etc/sysctl.d/90-orrery.conf" }, loop: "{{ sysctls | dict2items }}" },
       { name: "Install Docker", "ansible.builtin.shell": "curl -fsSL https://get.docker.com | sh", args: { creates: "/usr/bin/docker" } },
       { name: "Docker daemon defaults (log rotation, live restore)", "ansible.builtin.copy": { dest: "/etc/docker/daemon.json", content: '{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" }, "live-restore": true }\n' }, notify: "restart docker" },
       { name: "Firewall: deny incoming by default", "community.general.ufw": { state: "enabled", policy: "deny", direction: "incoming" } },
@@ -564,7 +564,7 @@ class Gen {
       { name: "Copy server bundle", "ansible.posix.synchronize": { src: "{{ playbook_dir }}/../servers/{{ inventory_hostname }}/", dest: "{{ project_dir }}/", delete: false, rsync_opts: ["--exclude=.env.example", "--exclude=*.j2"] } },
       { name: "Environment file", "ansible.builtin.template": { src: "{{ playbook_dir }}/../servers/{{ inventory_hostname }}/.env.j2", dest: "{{ project_dir }}/.env", mode: "0600" } },
       { name: "Monitoring config", "ansible.builtin.template": { src: "{{ playbook_dir }}/../servers/{{ inventory_hostname }}/monitoring/prometheus.yml.j2", dest: "{{ project_dir }}/monitoring/prometheus.yml", mode: "0644" }, when: "monitoring_host | default(false)" },
-      { name: "Backup credentials", "ansible.builtin.copy": { dest: "/etc/preflight/backup.env", content: "{{ backup_env }}", mode: "0600" }, when: "backup_env is defined" },
+      { name: "Backup credentials", "ansible.builtin.copy": { dest: "/etc/orrery/backup.env", content: "{{ backup_env }}", mode: "0600" }, when: "backup_env is defined" },
       { name: "Install systemd units", "ansible.builtin.copy": { src: "{{ item }}", dest: "/etc/systemd/system/", mode: "0644" }, with_fileglob: ["{{ playbook_dir }}/../servers/{{ inventory_hostname }}/systemd/*"], notify: "reload systemd" },
       { name: "Make backup scripts executable", "ansible.builtin.shell": "chmod 0750 {{ project_dir }}/backup/*.sh || true" },
       { name: "Start containers", "ansible.builtin.command": "docker compose up -d --remove-orphans --pull missing", args: { chdir: "{{ project_dir }}" } },
@@ -591,7 +591,7 @@ class Gen {
     for (const s of this.report.servers) {
       const residents = this.residents(s);
       const publicPorts = [...new Set(residents.filter((c) => c.profile?.public && !c.profile.hostAgent).flatMap((c) => c.profile!.ports))].map(String);
-      const agents = residents.filter((c) => c.profile?.hostAgent && c.typeId !== "ops.backup").map((c) => HOST_AGENTS[c.profile!.image] ?? { install: `echo 'install ${c.label} by hand'`, creates: `/etc/preflight/${slug(c.id)}` });
+      const agents = residents.filter((c) => c.profile?.hostAgent && c.typeId !== "ops.backup").map((c) => HOST_AGENTS[c.profile!.image] ?? { install: `echo 'install ${c.label} by hand'`, creates: `/etc/orrery/${slug(c.id)}` });
       if (this.vpn?.typeRef === "tailscale" && !residents.includes(this.vpn)) agents.push(HOST_AGENTS["host:tailscale"]);
       if (residents.some((c) => c.profile?.public && c.profile.ports.includes(51820))) publicPorts.push("51820/udp");
       const sysctls: Record<string, string> = { "vm.swappiness": "10" };
@@ -619,7 +619,7 @@ class Gen {
       users: [{ name: "deploy", groups: ["sudo", "docker"], shell: "/bin/bash", sudo: "ALL=(ALL) NOPASSWD:ALL", ssh_authorized_keys: ["${ssh_public_key}"] }],
       package_update: true,
       packages: ["python3", "rsync", "ufw"],
-      write_files: [{ path: "/etc/ssh/sshd_config.d/10-preflight.conf", content: "PasswordAuthentication no\nPermitRootLogin prohibit-password\n" }],
+      write_files: [{ path: "/etc/ssh/sshd_config.d/10-orrery.conf", content: "PasswordAuthentication no\nPermitRootLogin prohibit-password\n" }],
       runcmd: ["ufw default deny incoming", "ufw allow 22/tcp", "ufw --force enable", "systemctl restart ssh"],
     };
     return `#cloud-config\n# First boot of ${s.label} (${s.planTitle}). Terraform injects ssh_public_key; ansible does the rest.\n${stringify(doc)}`;
@@ -674,7 +674,7 @@ class Gen {
               firewall_ids: [raw(`hcloud_firewall.${n}.id`)],
               user_data: raw(`templatefile("\${path.module}/../cloud-init/${slug(s.id)}.yaml", { ssh_public_key = var.ssh_public_key })`),
               backups: this.arch.byId.get(s.id)!.params.providerBackups === true,
-              labels: { project: this.project, preflight: "true" },
+              labels: { project: this.project, orrery: "true" },
             },
             [block("network", [], { network_id: raw("hcloud_network.private.id"), ip: `10.0.1.${10 + k}` })],
             `${s.label}: ${s.planTitle} (${formatMoney(s.serverMonthly)}/month)`,
@@ -778,7 +778,7 @@ class Gen {
       "",
       this.arch.description ?? "",
       "",
-      "Generated by Preflight from the simulated design. Sizes, limits and schedules come from the peak-load analysis;",
+      "Generated by Orrery from the simulated design. Sizes, limits and schedules come from the peak-load analysis;",
       "regenerate after changing the spec rather than editing by hand.",
       "",
       "## Servers",
@@ -835,7 +835,7 @@ class Gen {
         "Restore (on a fresh server after `ansible-playbook`):",
         "",
         "```bash",
-        "set -a; . /etc/preflight/backup.env; set +a",
+        "set -a; . /etc/orrery/backup.env; set +a",
         "restic snapshots --tag <backup-name>                     # pick a snapshot",
         "restic dump latest <name>.sql | docker compose exec -T <db> psql -U app          # logical dumps",
         "restic restore latest --target /                         # volumes (stop the container first)",
@@ -861,7 +861,7 @@ class Gen {
       "## Monitoring",
       "",
       this.monitoring
-        ? `Prometheus on ${this.arch.byId.get(this.monitoring.host!)!.label} scrapes node-exporter (:9100) and cAdvisor (:9338) on every server. Alerts: server down, disk < 15% / full in 3 days, memory, OOM kills, CPU saturation and steal, restart loops${this.arch.components.some((c) => c.typeId === "ops.backup") ? ", stale backups (scripts write preflight_backup_last_success_timestamp)" : ""}.`
+        ? `Prometheus on ${this.arch.byId.get(this.monitoring.host!)!.label} scrapes node-exporter (:9100) and cAdvisor (:9338) on every server. Alerts: server down, disk < 15% / full in 3 days, memory, OOM kills, CPU saturation and steal, restart loops${this.arch.components.some((c) => c.typeId === "ops.backup") ? ", stale backups (scripts write orrery_backup_last_success_timestamp)" : ""}.`
         : "No metrics stack in the design. Add `prometheus.self_hosted` + `grafana.oss` (or Netdata/Beszel) and regenerate.",
       this.loki ? `Container logs ship to Loki on ${this.arch.byId.get(this.loki.host!)!.label} through Grafana Alloy.` : "",
       "",
@@ -927,13 +927,13 @@ function script(title: string, r: Restic, body: string[], heartbeatVar?: string,
   return [
     "#!/usr/bin/env bash",
     `# ${title}`,
-    "# Environment (from /etc/preflight/backup.env):",
+    "# Environment (from /etc/orrery/backup.env):",
     ...Object.keys(r.env).map((k) => `#   ${k}`),
     "set -euo pipefail",
     `export RESTIC_REPOSITORY="${r.repo}"`,
     "restic cat config >/dev/null 2>&1 || restic init",
     ...body,
-    ...(jobName ? [`echo "preflight_backup_last_success_timestamp{job_name=\\"${jobName}\\"} $(date +%s)" > /var/lib/node_exporter/textfile/${jobName}.prom.$$ && mv /var/lib/node_exporter/textfile/${jobName}.prom.$$ /var/lib/node_exporter/textfile/${jobName}.prom`] : []),
+    ...(jobName ? [`echo "orrery_backup_last_success_timestamp{job_name=\\"${jobName}\\"} $(date +%s)" > /var/lib/node_exporter/textfile/${jobName}.prom.$$ && mv /var/lib/node_exporter/textfile/${jobName}.prom.$$ /var/lib/node_exporter/textfile/${jobName}.prom`] : []),
     ...(heartbeatVar ? [`curl -fsS -m 10 --retry 5 "\${${heartbeatVar}}" >/dev/null || true`] : []),
     "",
   ].join("\n");
@@ -942,7 +942,7 @@ function script(title: string, r: Restic, body: string[], heartbeatVar?: string,
 const HOST_AGENTS: Record<string, { install: string; creates: string }> = {
   "host:docker": { install: "true", creates: "/usr/bin/docker" },
   "host:tailscale": { install: "curl -fsSL https://tailscale.com/install.sh | sh && tailscale up --authkey \"{{ lookup('env', 'TS_AUTHKEY') }}\" --ssh", creates: "/usr/bin/tailscale" },
-  "host:wireguard": { install: "apt-get install -y wireguard && echo 'configure /etc/wireguard/wg0.conf' > /etc/preflight-wireguard", creates: "/usr/bin/wg" },
+  "host:wireguard": { install: "apt-get install -y wireguard && echo 'configure /etc/wireguard/wg0.conf' > /etc/orrery-wireguard", creates: "/usr/bin/wg" },
   "host:fail2ban": { install: "apt-get install -y fail2ban && systemctl enable --now fail2ban", creates: "/usr/bin/fail2ban-client" },
   "host:coolify": { install: "curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash", creates: "/data/coolify" },
   "host:dokploy": { install: "curl -sSL https://dokploy.com/install.sh | sh", creates: "/etc/dokploy" },
@@ -957,7 +957,7 @@ const HOST_AGENTS: Record<string, { install: string; creates: string }> = {
   "host:wal-g": { install: "curl -fsSL -o /usr/local/bin/wal-g https://github.com/wal-g/wal-g/releases/download/v3.0.7/wal-g-pg-ubuntu-22.04-amd64 && chmod +x /usr/local/bin/wal-g", creates: "/usr/local/bin/wal-g" },
   "host:signoz": { install: "git clone -b main https://github.com/SigNoz/signoz.git /opt/signoz && cd /opt/signoz/deploy/docker && docker compose up -d", creates: "/opt/signoz" },
   "host:sentry": { install: "git clone https://github.com/getsentry/self-hosted.git /opt/sentry && cd /opt/sentry && ./install.sh --skip-user-creation --no-report-self-hosted-issues", creates: "/opt/sentry" },
-  "host:harbor": { install: "echo 'download the Harbor online installer from github.com/goharbor/harbor/releases' > /etc/preflight-harbor", creates: "/etc/preflight-harbor" },
+  "host:harbor": { install: "echo 'download the Harbor online installer from github.com/goharbor/harbor/releases' > /etc/orrery-harbor", creates: "/etc/orrery-harbor" },
   "host:netbird": { install: "curl -fsSL https://pkgs.netbird.io/install.sh | sh", creates: "/usr/bin/netbird" },
 };
 
