@@ -23,7 +23,8 @@
     "serve": "tsx apps/cli/src/main.ts serve",
     "mcp": "tsx apps/cli/src/main.ts mcp",
     "demo": "tsx apps/cli/src/main.ts simulate examples/realtime-fraud.yaml --scenario black_friday --runs 20",
-    "landing:facts": "tsx apps/web/scripts/landing-facts.ts"
+    "landing:facts": "tsx apps/web/scripts/landing-facts.ts",
+    "brand:icons": "tsx apps/web/scripts/brand-icons.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
