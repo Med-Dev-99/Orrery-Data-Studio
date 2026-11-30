@@ -1,0 +1,37 @@
+{
+  "name": "preflight-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Preflight: design, simulate, verify and ship data architectures before you build them.",
+  "workspaces": [
+    "packages/core",
+    "packages/codegen",
+    "packages/importers",
+    "packages/agent",
+    "packages/mcp",
+    "apps/cli",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "preflight": "tsx apps/cli/src/main.ts",
+    "dev:web": "npm run dev -w @preflight/web",
+    "build:web": "npm run build -w @preflight/web",
+    "serve": "tsx apps/cli/src/main.ts serve",
+    "mcp": "tsx apps/cli/src/main.ts mcp",
+    "demo": "tsx apps/cli/src/main.ts simulate examples/realtime-fraud.yaml --scenario black_friday --runs 20",
+    "landing:facts": "tsx apps/web/scripts/landing-facts.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
