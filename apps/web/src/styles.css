@@ -401,39 +401,6 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes runway {
-  to {
-    background-position: 0 36px;
-  }
-}
-@keyframes runway-center {
-  to {
-    background-position: 0 64px;
-  }
-}
-@keyframes rabbit {
-  0% {
-    top: 0%;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 0.2;
-  }
-}
-.runway-lights {
-  background-image: radial-gradient(circle, currentColor 0 3.4px, transparent 4.4px);
-  background-size: 16px 36px;
-  animation: runway 0.55s linear infinite;
-}
-.runway-center {
-  background-image: linear-gradient(to bottom, currentColor 0 48%, transparent 48%);
-  background-size: 100% 64px;
-  animation: runway-center 0.55s linear infinite;
-}
 @keyframes blink {
   50% {
     opacity: 0;
