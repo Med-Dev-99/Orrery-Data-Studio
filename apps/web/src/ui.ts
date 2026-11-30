@@ -1,4 +1,4 @@
-import { FAMILY_LABELS, type Family, type Health } from "@preflight/core";
+import { FAMILY_LABELS, type Family, type Health } from "@orrery/core";
 
 /** Muted, print-like family colours for generic building blocks (vendor products use their own colour). */
 export const FAMILY_COLORS: Record<Family, string> = {
