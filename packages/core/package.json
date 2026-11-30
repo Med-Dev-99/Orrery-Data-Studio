@@ -1,0 +1,14 @@
+{
+  "name": "@preflight/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Preflight core: architecture spec, component catalog, simulation engine, analysis, optimizer and calibration. Pure TypeScript, runs in browsers, Node and CI.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}
