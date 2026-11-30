@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse, parseAllDocuments } from "yaml";
-import { parseArchitectureYaml } from "@preflight/core";
+import { parseArchitectureYaml } from "@orrery/core";
 import { generate, TARGETS } from "../src/index";
 
 const here = dirname(fileURLToPath(import.meta.url));
