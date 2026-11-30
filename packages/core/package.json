@@ -1,9 +1,9 @@
 {
-  "name": "@preflight/core",
+  "name": "@orrery/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Preflight core: architecture spec, component catalog, simulation engine, analysis, optimizer and calibration. Pure TypeScript, runs in browsers, Node and CI.",
+  "description": "Orrery core: architecture spec, component catalog, simulation engine, analysis, optimizer and calibration. Pure TypeScript, runs in browsers, Node and CI.",
   "exports": {
     ".": "./src/index.ts"
   },
