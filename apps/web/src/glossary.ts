@@ -133,7 +133,7 @@ export const GLOSSARY: Record<string, Term> = {
   contention: {
     title: "CPU contention",
     group: "Servers",
-    text: "When the programs on a server want more CPU than it has, they all slow down. Preflight models that slow-down.",
+    text: "When the programs on a server want more CPU than it has, they all slow down. Orrery models that slow-down.",
   },
   oom: {
     title: "Out of memory (OOM)",
