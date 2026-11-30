@@ -106,8 +106,8 @@ function Nav() {
   );
 }
 
-const WORDS = ["Load-test", "your", "data", "architecture"];
-const WORDS_AFTER = ["it", "exists."];
+const WORDS = ["Break", "your", "data", "platform"];
+const WORDS_AFTER = ["production", "does."];
 
 function Word({ children, i, className }: { children: ReactNode; i: number; className?: string }) {
   return (
@@ -646,7 +646,7 @@ function FinalCta() {
           <div className="relative max-w-[680px]">
             <div className="font-mono text-[11px] tracking-[0.08em] text-white/50 uppercase">Before you provision anything</div>
             <h2 className="mt-4 mb-0 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-[52px]">
-              Find the bottleneck <span className="font-serif font-normal text-accent italic">before</span> production does.
+              Ship the design that <span className="font-serif font-normal text-accent italic">holds</span> on its worst day.
             </h2>
             <p className="mt-5 mb-0 max-w-[520px] text-[16px] leading-relaxed text-white/65">Open the studio, start from a reference architecture or a blank canvas, and get a first verdict in minutes. A short guided tour shows you around.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -697,7 +697,7 @@ function Footer() {
 
 export function Landing() {
   useEffect(() => {
-    document.title = "Preflight · Load-test your data architecture before it exists";
+    document.title = "Preflight · Break your data platform before production does";
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
       document.documentElement.style.scrollBehavior = "";
