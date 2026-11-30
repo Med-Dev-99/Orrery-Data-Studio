@@ -84,7 +84,7 @@ describe("architecture CI diff", () => {
     const head = loadArchitecture(applyPatches(spec, [{ op: "setParam", component: "telemetry", param: "shards", value: 24 }]));
     const d = diffArchitectures(arch, head, { scenarios: ["baseline"] });
     expect(d.failed).toBe(true);
-    expect(d.markdown).toMatch(/Preflight architecture check/);
+    expect(d.markdown).toMatch(/Orrery architecture check/);
     expect(d.structural.params).toContainEqual({ component: "telemetry", param: "shards", from: 48, to: 24 });
   });
 });
