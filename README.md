@@ -1,8 +1,10 @@
-# Preflight
+# Preflight Data Studio
 
-**Design, simulate, verify and ship data architectures before you build them.**
+**Load-test your data architecture before it exists.**
 
-Preflight is a flight simulator plus autopilot for data platforms. You describe an architecture (or import the one you
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Preflight is an architecture simulator for data engineers and data architects. You describe an architecture (or import the one you
 already run); Preflight simulates it under realistic traffic, incidents and growth, shows what breaks and what it
 costs, finds the cheapest configuration that meets your SLOs, generates the infrastructure and pipeline code, and
 checks every pull request for behavioural regressions. An AI architect (Claude) designs candidates and must prove
@@ -15,6 +17,61 @@ every claim with the simulator.
                                (load tests, telemetry, FOCUS bills)     GENERATE ──▶ PR: Terraform, dbt, DAGs,
                                                                                      alerts, runbooks · CI diff
 ```
+
+## Screenshots
+
+| Landing page | Studio: start screen |
+|---|---|
+| ![Landing page with the live fraud-detection pipeline](docs/screenshots/landing.png) | ![Start screen: blank canvas, templates, import, AI architect](docs/screenshots/start-screen.png) |
+| **Studio: simulation replay** (Black Friday, live HUD and incident timeline) | **Scenario matrix** (every scenario simulated, PASS / SLO MISS / DATA LOSS) |
+| ![Simulation replay in the studio](docs/screenshots/studio-replay.png) | ![Scenario matrix split-flap board](docs/screenshots/scenario-matrix.png) |
+| **Guided tour** on first visit | **Incident replay** on the landing page (real simulator output) |
+| ![Guided tour step](docs/screenshots/guided-tour.png) | ![Scroll-driven incident replay](docs/screenshots/incident-replay.png) |
+
+## Setup
+
+**Requirements:** Node.js 22 or newer (tested on 23.11), npm 10+, Git. No database or cloud account needed.
+
+```bash
+git clone https://github.com/Med-Dev-99/Preflight-Data-Studio.git
+cd Preflight-Data-Studio
+npm ci --legacy-peer-deps          # the flag is required (npm's resolver trips on vitest peer sets)
+```
+
+**Run the web studio**
+
+```bash
+npm run build:web                  # builds apps/web/dist
+npm run serve                      # http://127.0.0.1:4173 (landing) · http://127.0.0.1:4173/studio (studio)
+```
+
+For development with hot reload, run `npm run dev:web` (Vite, http://localhost:5173) and keep `npm run serve` running
+alongside if you need the `/api/agent` endpoint.
+
+**Use the CLI**
+
+```bash
+npx tsx apps/cli/src/main.ts --help
+alias preflight="npx tsx apps/cli/src/main.ts"   # optional shortcut used in the examples below
+```
+
+**Optional: AI architect.** Export an Anthropic API key before `npm run serve` (studio) or `preflight design` (CLI):
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+**Optional: MCP server** for Claude Code, Cursor and other MCP clients: `npm run mcp` (stdio).
+
+**Check everything works**
+
+```bash
+npm test            # vitest, all packages
+npm run typecheck   # node packages + web app
+```
+
+Designs created in the studio are saved in your browser (localStorage); nothing is uploaded. Share links encode the
+whole design in the URL.
 
 ## 60-second tour
 
@@ -123,3 +180,7 @@ npm run dev:web     # studio with hot reload (run `npm run serve` alongside for 
 ```
 
 No license has been chosen yet.
+
+## License
+
+[MIT](LICENSE) © 2026 Med-Dev-99
