@@ -15,7 +15,7 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    title: "Welcome to Preflight",
+    title: "Welcome to Orrery",
     body: (
       <>
         Model a data architecture, simulate realistic load and failures, and read consumer lag, p99 latency, data loss and cost per component, <b>before anything is provisioned</b>.
