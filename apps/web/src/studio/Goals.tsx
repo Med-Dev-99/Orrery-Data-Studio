@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CircleCheck, CircleDashed, CircleX, Plus, Trash2 } from "lucide-react";
-import { resolveArchitecture, type ArchitectureSpec, type SloSpec } from "@preflight/core";
+import { resolveArchitecture, type ArchitectureSpec, type SloSpec } from "@orrery/core";
 import { useStore } from "../store";
 import { humanize } from "../glossary";
 import { Button, cn, Input, InfoTip, Select } from "../components/ui";
