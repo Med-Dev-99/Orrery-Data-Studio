@@ -1,6 +1,6 @@
 import { ArchiveRestore, CircleAlert, CircleCheck, Cpu, Globe, Hammer, HardDrive, MemoryStick, Network, Plus, Server, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { formatDuration, formatMoney, formatNumber, formatPct, getPreset, type ServerReport } from "@preflight/core";
+import { formatDuration, formatMoney, formatNumber, formatPct, getPreset, type ServerReport } from "@orrery/core";
 import { useStore } from "../store";
 import { ProductTile } from "../icons";
 import { Badge, Button, Card, CardTitle, cn, Empty, Meter, Stat, Table, Tip } from "../components/ui";
@@ -98,7 +98,7 @@ export function HostingPanel() {
       <Empty>
         <Server size={22} className="text-subtle" />
         <b className="text-foreground">Run it on your own servers</b>
-        Add a server (Hetzner, DigitalOcean, OVHcloud, a home lab…) from <i>Servers &amp; VPS</i>, then drop self-hosted components into it. Preflight checks CPU, memory, disk and traffic fit, prices ops time, plans backups and generates Compose, Ansible and Terraform.
+        Add a server (Hetzner, DigitalOcean, OVHcloud, a home lab…) from <i>Servers &amp; VPS</i>, then drop self-hosted components into it. Orrery checks CPU, memory, disk and traffic fit, prices ops time, plans backups and generates Compose, Ansible and Terraform.
         <div className="mt-2 flex gap-2">
           <Button
             variant="primary"
