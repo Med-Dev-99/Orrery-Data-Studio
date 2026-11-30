@@ -25,6 +25,9 @@ import {
 import { TARGETS } from "@preflight/codegen";
 import { previewShape, type PreviewShape } from "../studio/previewShape";
 import { TEMPLATE_META, TEMPLATE_ORDER } from "../templateMeta";
+import { BRAND_ICONS } from "../brandIcons";
+
+const logoOf = (id: string) => (BRAND_ICONS[id] ? { hex: BRAND_ICONS[id].hex, path: BRAND_ICONS[id].path } : undefined);
 
 export interface ScenarioFacts {
   name: string;
@@ -65,7 +68,7 @@ export interface SimFacts {
 export interface LandingFacts {
   catalog: { products: number; models: number; serverPlans: number; providers: number; exportTargets: number; templates: number };
   fraud: {
-    nodes: Array<{ id: string; label: string; product: string; color: string; mark: string }>;
+    nodes: Array<{ id: string; label: string; product: string; color: string; mark: string; logo?: { hex: string; path: string } }>;
     flows: Array<[string, string]>;
     normal: ScenarioFacts;
     peak: ScenarioFacts;
@@ -77,7 +80,7 @@ export interface LandingFacts {
   };
   ci: { change: string; regressions: number; baseCost: string; headCost: string; saving: string; baseBusiest: string; headBusiest: string; goal: string; baseGoal: string; headGoal: string; blocked: boolean };
   /** Products on the landing conveyor, in data-flow order, with the behaviour model each one maps to. */
-  conveyor: Array<{ id: string; title: string; vendor: string; mark: string; color: string; model: string }>;
+  conveyor: Array<{ id: string; title: string; vendor: string; mark: string; color: string; model: string; logo?: { hex: string; path: string } }>;
   templates: Array<{ id: string; title: string; tag: string; description: string; components: number; scenarios: number; shape?: PreviewShape }>;
   /** A real simulator run of the fraud template on Black Friday, 12:00 → 06:00 next day, one sample every 6 minutes. */
   recorder: {
@@ -231,7 +234,7 @@ export function computeFacts(examples: Record<string, string>): LandingFacts {
   const fraud = resolveArchitecture(fraudSpec).arch!;
   const nodes = HERO.map((id) => {
     const c = fraud.byId.get(id)!;
-    return { id, label: c.label, product: c.preset?.title ?? c.type.title, color: c.preset?.color ?? "#888888", mark: c.preset?.mark ?? c.type.title.slice(0, 2) };
+    return { id, label: c.label, product: c.preset?.title ?? c.type.title, color: c.preset?.color ?? "#888888", mark: c.preset?.mark ?? c.type.title.slice(0, 2), logo: c.preset ? logoOf(c.preset.id) : undefined };
   });
   const flows = fraud.flows.filter((f) => HERO.includes(f.from) && HERO.includes(f.to)).map((f) => [f.from, f.to] as [string, string]);
 
@@ -299,7 +302,7 @@ export function computeFacts(examples: Record<string, string>): LandingFacts {
     conveyor: CONVEYOR.map((id) => {
       const p = getPreset(id);
       if (!p) throw new Error(`landing conveyor: unknown product ${id}`);
-      return { id, title: p.title, vendor: p.vendor, mark: p.mark, color: p.color, model: getComponentType(p.type)!.title };
+      return { id, title: p.title, vendor: p.vendor, mark: p.mark, color: p.color, model: getComponentType(p.type)!.title, logo: logoOf(id) };
     }),
     templates,
     recorder: recorder(fraud),
