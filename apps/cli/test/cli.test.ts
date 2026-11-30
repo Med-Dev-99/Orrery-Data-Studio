@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("preflight CLI", () => {
+describe("orrery CLI", () => {
   it("prints help and validates specs with exit codes", async () => {
     expect(await main(["--help"])).toBe(0);
     expect(out).toMatch(/simulate/);
@@ -48,7 +48,7 @@ describe("preflight CLI", () => {
     writeFileSync(head, readFileSync(ex("iot-telemetry.yaml"), "utf8").replace("shards: 48", "shards: 24"));
     const report = join(dir, "report.md");
     expect(await main(["diff", ex("iot-telemetry.yaml"), head, "--scenario", "baseline", "--out", report, "--md"])).toBe(1);
-    expect(readFileSync(report, "utf8")).toMatch(/❌ Preflight architecture check/);
+    expect(readFileSync(report, "utf8")).toMatch(/❌ Orrery architecture check/);
     out = "";
     expect(await main(["diff", ex("iot-telemetry.yaml"), ex("iot-telemetry.yaml"), "--md"])).toBe(0);
   });
