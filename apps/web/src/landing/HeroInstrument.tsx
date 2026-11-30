@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import facts from "./facts.json";
-import { logoFill, logoTileStyle } from "../color";
+import { COLOR_LOGO_TILE, logoFill, logoTileStyle } from "../color";
 import { cn } from "../components/ui";
 
 type Mode = "paper" | "normal" | "peak";
@@ -183,8 +183,8 @@ export function HeroInstrument() {
                 {h === "bad" && <rect x="-4" y="-4" width={W + 8} height={H + 8} rx="12" fill="none" stroke="var(--bad)" strokeOpacity="0.25" strokeWidth="4" />}
                 {nd.logo ? (
                   <>
-                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: logoTileStyle(nd.logo.hex).background, stroke: logoTileStyle(nd.logo.hex).borderColor }} />
-                    <path d={nd.logo.path} transform="translate(16 16) scale(0.583)" style={{ fill: logoFill(nd.logo.hex) }} />
+                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: (nd.logo.hex ? logoTileStyle(nd.logo.hex) : COLOR_LOGO_TILE).background, stroke: (nd.logo.hex ? logoTileStyle(nd.logo.hex) : COLOR_LOGO_TILE).borderColor }} />
+                    <svg x="15" y="15" width="16" height="16" viewBox={nd.logo.viewBox} fill={nd.logo.hex ? logoFill(nd.logo.hex) : undefined} dangerouslySetInnerHTML={{ __html: nd.logo.body }} />
                   </>
                 ) : (
                   <>
