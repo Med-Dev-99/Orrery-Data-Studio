@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
-const KEY = "preflight-theme";
+const KEY = "orrery-theme";
 const listeners = new Set<() => void>();
 
 function systemTheme(): Theme {
