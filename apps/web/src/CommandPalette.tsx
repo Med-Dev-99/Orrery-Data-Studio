@@ -56,7 +56,7 @@ export function CommandPalette() {
             <Command.Item className={itemClass} onSelect={run(() => st.setImportOpen(true))} keywords={["dbt", "terraform", "openlineage", "yaml", "file"]}>
               <Upload size={15} className="text-subtle" /> Import from a file…
             </Command.Item>
-            <Command.Item className={itemClass} onSelect={run(() => window.dispatchEvent(new Event("preflight:add-note")))} keywords={["sticky", "comment", "annotation"]}>
+            <Command.Item className={itemClass} onSelect={run(() => window.dispatchEvent(new Event("orrery:add-note")))} keywords={["sticky", "comment", "annotation"]}>
               <StickyNote size={15} className="text-subtle" /> Add a sticky note
             </Command.Item>
           </Command.Group>
