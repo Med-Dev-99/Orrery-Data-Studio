@@ -1,5 +1,5 @@
 /** Relative luminance (sRGB) of a #rrggbb colour. */
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return 0;
   const v = parseInt(m[1], 16);
@@ -13,4 +13,22 @@ function luminance(hex: string): number {
 /** Text colour that reads on a product colour. */
 export function readableOn(hex: string): string {
   return luminance(hex) > 0.42 ? "#111318" : "#ffffff";
+}
+
+/**
+ * Fill for a single-colour brand logo on a light/dark-neutral tile: the brand colour, unless it is near-black or
+ * near-white (GitHub, Vercel, Ollama…), in which case the theme's text colour keeps it visible in both themes.
+ */
+export function logoFill(hex: string): string {
+  const l = luminance(hex.startsWith("#") ? hex : `#${hex}`);
+  return l < 0.04 || l > 0.8 ? "var(--foreground)" : hex.startsWith("#") ? hex : `#${hex}`;
+}
+
+/** Brand logo glyph (24×24 Simple Icons path) on a tinted tile. Shared by the studio and the landing page. */
+export function logoTileStyle(hex: string): { background: string; borderColor: string } {
+  const c = hex.startsWith("#") ? hex : `#${hex}`;
+  const neutral = luminance(c) < 0.04 || luminance(c) > 0.8;
+  return neutral
+    ? { background: "var(--surface-2)", borderColor: "var(--border-strong)" }
+    : { background: `color-mix(in srgb, ${c} 11%, var(--surface))`, borderColor: `color-mix(in srgb, ${c} 32%, transparent)` };
 }
