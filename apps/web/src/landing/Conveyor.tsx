@@ -40,7 +40,7 @@ function Track({ layer }: { layer: "vendor" | "model" }) {
 
 /**
  * Products ride a conveyor belt left to right. Past the scanner in the middle each one is shown as the behaviour
- * model Preflight simulates it with (two synchronised copies of the belt, each clipped to one half).
+ * model Orrery simulates it with (two synchronised copies of the belt, each clipped to one half).
  */
 export function Conveyor() {
   return (
@@ -65,7 +65,7 @@ export function Conveyor() {
       </div>
       <div className="mx-auto mt-3 flex max-w-[1200px] justify-between px-4 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase sm:px-6">
         <span>Vendor product</span>
-        <span className="text-accent">Preflight model</span>
+        <span className="text-accent">Orrery model</span>
         <span>What gets simulated</span>
       </div>
     </section>
