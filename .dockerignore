@@ -6,7 +6,7 @@
 coverage
 out
 generated
-.preflight
+.orrery
 apps/web/test-results
 *.log
 .env
