@@ -30,6 +30,34 @@ every claim with the simulator.
 
 ## Setup
 
+### With Docker (quickest)
+
+Requirements: Docker 24+ (Docker Compose v2 for the compose route).
+
+```bash
+git clone https://github.com/Med-Dev-99/Preflight-Data-Studio.git
+cd Preflight-Data-Studio
+docker compose up -d --build       # http://localhost:4173 (landing) · http://localhost:4173/studio
+```
+
+To enable the AI architect, export `ANTHROPIC_API_KEY` before `docker compose up`. Change the host port with
+`PREFLIGHT_HOST_PORT=8080 docker compose up -d`.
+
+The image's entrypoint is the CLI, so the same image runs any command or the MCP server:
+
+```bash
+docker build -t preflight-data-studio .
+docker run --rm -p 4173:4173 preflight-data-studio                                   # studio (default command)
+docker run --rm -v "$PWD/examples:/work:ro" preflight-data-studio review /work/realtime-fraud.yaml
+docker run --rm -v "$PWD/examples:/work:ro" preflight-data-studio simulate /work/realtime-fraud.yaml -s black_friday -n 30
+docker run --rm -i preflight-data-studio mcp                                         # MCP over stdio
+```
+
+The container runs as a non-root user, has a healthcheck on `/api/health`, and the compose service uses a read-only
+filesystem with `no-new-privileges`.
+
+### From source
+
 **Requirements:** Node.js 22 or newer (tested on 23.11), npm 10+, Git. No database or cloud account needed.
 
 ```bash
