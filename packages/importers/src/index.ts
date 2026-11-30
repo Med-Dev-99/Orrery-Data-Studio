@@ -2,7 +2,7 @@ export { importDbt, safeId, type DbtManifest, type DbtRunResults, type DbtImport
 export { importTerraformState, type TerraformState } from "./terraform";
 export { importOpenLineage, parseOpenLineage, type OpenLineageEvent } from "./openlineage";
 
-/** Detects what a JSON/text blob is (for drag & drop in the UI and `preflight import auto`). */
+/** Detects what a JSON/text blob is (for drag & drop in the UI and `orrery import auto`). */
 export function detectFormat(text: string): "dbt-manifest" | "dbt-run-results" | "terraform-state" | "openlineage" | "unknown" {
   const t = text.trim();
   const tryParse = (s: string): unknown => {
