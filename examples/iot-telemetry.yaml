@@ -1,0 +1,89 @@
+# Connected vehicles: telemetry to real-time dashboards. Watch Kinesis shards and Lambda concurrency under a reconnect storm.
+version: 1
+name: iot-telemetry
+description: 400k vehicles report every 10 s; anomalies on a live map within 10 s.
+settings:
+  currency: USD
+  region: us-east-1
+
+components:
+  vehicles:
+    type: aws.iot_core
+    label: Vehicles
+    params:
+      devices: 400k
+      messageInterval: 10s
+      recordSize: 400B
+      clientBuffer: 2h
+
+  telemetry:
+    type: aws.kinesis
+    label: Telemetry stream
+    params:
+      shards: 48
+      retention: 24h
+      fanOut: enhanced
+
+  enrich:
+    type: aws.lambda
+    label: Enrich & detect
+    params:
+      batchSize: 200
+      duration: 80ms
+      perRecordTime: 1ms
+      concurrencyLimit: 400
+      parallelizationFactor: 2
+      memory: 512MB
+
+  live_olap:
+    type: clickhouse.cloud
+    label: Live analytics
+    params:
+      nodes: 3
+
+  ops_map:
+    type: serving.app
+    label: Live ops map
+    params:
+      valuePerHour: 3000
+
+  raw_archive:
+    type: aws.firehose
+    label: Raw archive delivery
+    params:
+      bufferInterval: 300s
+      throughputQuota: 30MB/s
+
+  archive:
+    type: aws.s3
+    label: Raw archive
+    params:
+      storageClass: standard
+      retention: 365d
+      initialSize: 60TB
+
+flows:
+  - vehicles -> telemetry -> enrich -> live_olap -> ops_map
+  - telemetry -> raw_archive -> archive
+
+slos:
+  anomaly_latency:
+    type: latency
+    from: vehicles
+    to: live_olap
+    percentile: p99
+    threshold: 10s
+  no_loss:
+    type: data_loss
+    max: 0
+
+scenarios:
+  reconnect_storm:
+    description: A cellular outage ends and every vehicle flushes its buffer at once
+    traffic:
+      spikes:
+        - { at: "08:00", duration: 10m, factor: 4, ramp: 1m }
+  olap_outage:
+    description: ClickHouse cluster down for 20 minutes
+    incidents:
+      - { type: outage, target: live_olap, at: "12:00", duration: 20m }
