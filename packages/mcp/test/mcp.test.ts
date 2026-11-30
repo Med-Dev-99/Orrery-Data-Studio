@@ -3,12 +3,12 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
-import { createPreflightMcpServer } from "../src/index";
+import { createOrreryMcpServer } from "../src/index";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 async function connect() {
-  const server = createPreflightMcpServer({ root: repo, examplesDir: join(repo, "examples"), runs: 3 });
+  const server = createOrreryMcpServer({ root: repo, examplesDir: join(repo, "examples"), runs: 3 });
   const [clientT, serverT] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "1.0.0" });
   await Promise.all([server.connect(serverT), client.connect(clientT)]);
@@ -23,7 +23,7 @@ describe("MCP server", () => {
     const tools = await client.listTools();
     expect(tools.tools.map((t) => t.name)).toEqual(expect.arrayContaining(["simulate_architecture", "review_architecture", "optimize_architecture", "diff_architectures", "import_existing_platform"]));
     const resources = await client.listResources();
-    expect(resources.resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["preflight://catalog", "preflight://products", "preflight://schema", "preflight://examples/realtime-fraud.yaml"]));
+    expect(resources.resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["orrery://catalog", "orrery://products", "orrery://schema", "orrery://examples/realtime-fraud.yaml"]));
     const prompts = await client.listPrompts();
     expect(prompts.prompts.map((p) => p.name)).toContain("design_architecture");
   });
@@ -48,6 +48,6 @@ describe("MCP server", () => {
     const imp = await client.callTool({ name: "import_existing_platform", arguments: { format: "dbt", path: "examples/data/dbt-manifest.json", run_results_path: "examples/data/dbt-run-results.json" } });
     expect(textOf(imp as never)).toMatch(/batch.dbt_model/);
     const d = await client.callTool({ name: "diff_architectures", arguments: { base_path: "examples/iot-telemetry.yaml", head_path: "examples/iot-telemetry.yaml" } });
-    expect(textOf(d as never)).toMatch(/✅ Preflight architecture check/);
+    expect(textOf(d as never)).toMatch(/✅ Orrery architecture check/);
   });
 });
