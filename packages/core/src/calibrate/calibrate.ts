@@ -326,8 +326,8 @@ export function calibrateCostFromFocus(arch: ResolvedArchitecture, csv: string):
     const service = r.ServiceName ?? r.ServiceCategory ?? "";
     let match = arch.components.find((c) => c.resourceIds.some((id) => id && (resource === id || resource.includes(id))));
     let by = "resource id";
-    if (!match && r["x_preflight_component"]) {
-      match = arch.byId.get(r["x_preflight_component"]);
+    if (!match && r["x_orrery_component"]) {
+      match = arch.byId.get(r["x_orrery_component"]);
       by = "tag";
     }
     if (!match) {
