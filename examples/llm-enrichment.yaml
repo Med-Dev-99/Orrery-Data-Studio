@@ -1,0 +1,67 @@
+# Support tickets classified by an LLM before landing in the warehouse: rate limits and personal data meet AI.
+version: 1
+name: llm-enrichment
+description: Zendesk tickets classified and summarised by an LLM, then analysed in BigQuery.
+settings:
+  currency: USD
+  region: europe-west1
+
+components:
+  tickets:
+    type: source.events
+    label: Support tickets
+    params:
+      rate: 2/s
+      recordSize: 4KB
+      profile: business_hours
+      peakToAvg: 2.5
+    data:
+      classification: pii
+      residency: eu
+
+  queue:
+    type: queue.sqs
+    label: Ticket queue
+    params:
+      retention: 4d
+
+  classify:
+    type: anthropic.claude_haiku_5_5
+    label: LLM classification
+    params:
+      requestsPerMinute: 1500/min
+      tokensPerMinute: 600k
+      inputTokens: 1200
+      outputTokens: 150
+      concurrency: 40
+      latency: 1.2s
+      providerRegion: us
+      dpa: false
+
+  tickets_table:
+    type: gcp.bigquery_tables
+    label: Enriched tickets
+    params:
+      platform: bigquery
+
+  bq:
+    type: gcp.bigquery
+    label: BigQuery
+
+  support_bi:
+    type: looker
+    label: Support analytics
+    params:
+      warehouse: bq
+      users: 60
+
+flows:
+  - tickets -> queue -> classify -> tickets_table -> support_bi
+
+slos:
+  classified_fast:
+    type: latency
+    from: tickets
+    to: classify
+    percentile: p95
+    threshold: 1m
