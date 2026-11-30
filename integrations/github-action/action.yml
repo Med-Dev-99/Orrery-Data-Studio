@@ -1,4 +1,4 @@
-name: Preflight architecture check
+name: Orrery architecture check
 description: Simulates every changed architecture spec against its base version and comments the behaviour diff (cost, utilisation, SLOs, findings) on the pull request.
 branding:
   icon: activity
@@ -6,7 +6,7 @@ branding:
 inputs:
   specs:
     description: Glob of architecture specs to check (git pathspec)
-    default: "**/*.preflight.yaml"
+    default: "**/*.orrery.yaml"
   base-ref:
     description: Base branch to compare against
     default: ${{ github.base_ref }}
@@ -32,14 +32,14 @@ runs:
     - uses: actions/setup-node@v4
       with:
         node-version: 22
-    - name: Install Preflight
+    - name: Install Orrery
       shell: bash
       run: npm ci --prefix "${{ github.action_path }}/../.." --no-audit --no-fund --legacy-peer-deps
     - name: Diff changed specs
       id: check
       shell: bash
       env:
-        PREFLIGHT: ${{ github.action_path }}/../../apps/cli/bin/preflight.mjs
+        ORRERY: ${{ github.action_path }}/../../apps/cli/bin/orrery.mjs
         BASE_REF: ${{ inputs.base-ref }}
         RUNS: ${{ inputs.runs }}
         MAX_COST: ${{ inputs.max-cost-increase }}
@@ -48,8 +48,8 @@ runs:
         set -uo pipefail
         git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1 || true
         mapfile -t files < <(git diff --name-only --diff-filter=AM "origin/$BASE_REF"...HEAD -- "$SPECS")
-        report="$RUNNER_TEMP/preflight-report.md"
-        echo "<!-- preflight-architecture-check -->" > "$report"
+        report="$RUNNER_TEMP/orrery-report.md"
+        echo "<!-- orrery-architecture-check -->" > "$report"
         regressions=0
         if [ ${#files[@]} -eq 0 ]; then
           echo "No architecture specs changed." >> "$report"
@@ -59,11 +59,11 @@ runs:
           extra=()
           [ -n "$MAX_COST" ] && extra+=(--max-cost-increase "$MAX_COST")
           if git show "origin/$BASE_REF:$f" > "$base" 2>/dev/null; then
-            node "$PREFLIGHT" diff "$base" "$f" --runs "$RUNS" --md "${extra[@]}" >> "$report" || regressions=$((regressions + 1))
+            node "$ORRERY" diff "$base" "$f" --runs "$RUNS" --md "${extra[@]}" >> "$report" || regressions=$((regressions + 1))
           else
             echo "## 🆕 New architecture \`$f\`" >> "$report"
-            node "$PREFLIGHT" review "$f" --md >> "$report" || true
-            node "$PREFLIGHT" simulate "$f" --runs "$RUNS" --md >> "$report" || regressions=$((regressions + 1))
+            node "$ORRERY" review "$f" --md >> "$report" || true
+            node "$ORRERY" simulate "$f" --runs "$RUNS" --md >> "$report" || regressions=$((regressions + 1))
           fi
           echo "" >> "$report"
         done
@@ -81,5 +81,5 @@ runs:
       if: inputs.fail-on-regression == 'true' && steps.check.outputs.regressions != '0'
       shell: bash
       run: |
-        echo "::error::Preflight found regressions in ${{ steps.check.outputs.regressions }} architecture spec(s). See the PR comment."
+        echo "::error::Orrery found regressions in ${{ steps.check.outputs.regressions }} architecture spec(s). See the PR comment."
         exit 1
