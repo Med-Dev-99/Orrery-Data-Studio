@@ -27,7 +27,8 @@ import { previewShape, type PreviewShape } from "../studio/previewShape";
 import { TEMPLATE_META, TEMPLATE_ORDER } from "../templateMeta";
 import { BRAND_ICONS } from "../brandIcons";
 
-const logoOf = (id: string) => (BRAND_ICONS[id] ? { hex: BRAND_ICONS[id].hex, path: BRAND_ICONS[id].path } : undefined);
+const logoOf = (id: string) => (BRAND_ICONS[id] ? { viewBox: BRAND_ICONS[id].viewBox, body: BRAND_ICONS[id].body, ...(BRAND_ICONS[id].hex ? { hex: BRAND_ICONS[id].hex } : {}) } : undefined);
+type Logo = { viewBox: string; body: string; hex?: string };
 
 export interface ScenarioFacts {
   name: string;
@@ -68,7 +69,7 @@ export interface SimFacts {
 export interface LandingFacts {
   catalog: { products: number; models: number; serverPlans: number; providers: number; exportTargets: number; templates: number };
   fraud: {
-    nodes: Array<{ id: string; label: string; product: string; color: string; mark: string; logo?: { hex: string; path: string } }>;
+    nodes: Array<{ id: string; label: string; product: string; color: string; mark: string; logo?: Logo }>;
     flows: Array<[string, string]>;
     normal: ScenarioFacts;
     peak: ScenarioFacts;
@@ -80,7 +81,7 @@ export interface LandingFacts {
   };
   ci: { change: string; regressions: number; baseCost: string; headCost: string; saving: string; baseBusiest: string; headBusiest: string; goal: string; baseGoal: string; headGoal: string; blocked: boolean };
   /** Products on the landing conveyor, in data-flow order, with the behaviour model each one maps to. */
-  conveyor: Array<{ id: string; title: string; vendor: string; mark: string; color: string; model: string; logo?: { hex: string; path: string } }>;
+  conveyor: Array<{ id: string; title: string; vendor: string; mark: string; color: string; model: string; logo?: Logo }>;
   templates: Array<{ id: string; title: string; tag: string; description: string; components: number; scenarios: number; shape?: PreviewShape }>;
   /** A real simulator run of the fraud template on Black Friday, 12:00 → 06:00 next day, one sample every 6 minutes. */
   recorder: {
