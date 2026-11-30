@@ -21,6 +21,8 @@ npm run landing:facts        # regenerate apps/web/src/landing/facts.json after 
 npx tsx apps/cli/src/main.ts <command>
 npm run brand:icons          # regenerate apps/web/src/brandIcons.ts (product logos) after catalog changes
 docker compose up -d --build # studio in a container on :4173; the image entrypoint is the CLI (`docker run … <command>`)
+npm run server:setup         # install/update the VPS side of the deploy (deploy/server/, deploy/proxy/)
+npm run deploy               # break-glass release from this machine (CI deploys main automatically)
 ```
 
 Install with `npm ci --legacy-peer-deps` (npm's arborist crashes on vitest peer sets otherwise).
@@ -68,3 +70,7 @@ Install with `npm ci --legacy-peer-deps` (npm's arborist crashes on vitest peer 
 - Analytic and simulated monthly costs must agree (test in `engine.test.ts`).
 - New physics needs a test against a closed form (queueing theory, conservation, linear backlog growth).
 - Reports are Markdown (`report/format.ts`), reused by CLI (rendered to ANSI), MCP, agent and CI.
+- Production: https://orrery.mohamedelkorchi.com, deployed by `.github/workflows/ci.yml` (blue/green through the
+  root-owned `orrery-gateway` on the shared VPS; see `deploy/README.md`). The VPS also runs FIREBRIDGE and the
+  portfolio behind the same Nginx proxy: only touch the `>>> orrery … <<<` blocks, through `deploy/proxy/install.py`.
+  Never give the production service an Anthropic key (`/api/agent` is public). `/api/health` reports the revision.
