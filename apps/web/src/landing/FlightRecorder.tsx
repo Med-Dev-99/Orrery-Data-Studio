@@ -3,12 +3,20 @@ import facts from "./facts.json";
 import { Scene, rgba, roundRect, text, type Draw } from "./anim";
 import { luminance } from "../color";
 
-const pathCache = new Map<string, Path2D>();
-const logoPath = (d: string) => {
-  let p = pathCache.get(d);
-  if (!p) pathCache.set(d, (p = new Path2D(d)));
-  return p;
-};
+type Logo = { viewBox: string; body: string; hex?: string };
+const imageCache = new Map<string, HTMLImageElement>();
+/** A logo rasterised once from its SVG (fill = colour for single-colour marks); drawn when loaded. */
+function logoImage(logo: Logo, fill: string): HTMLImageElement {
+  const key = `${logo.body.length}:${logo.body.slice(0, 40)}:${fill}`;
+  let img = imageCache.get(key);
+  if (!img) {
+    img = new Image();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${logo.viewBox}" width="64" height="64"${logo.hex ? ` fill="${fill}"` : ""}>${logo.body}</svg>`;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    imageCache.set(key, img);
+  }
+  return img;
+}
 import { cn } from "../components/ui";
 
 const R = facts.recorder as Omit<typeof facts.recorder, "lag" | "load"> & { lag: Record<string, number[]>; load: Record<string, number[]> };
@@ -111,20 +119,18 @@ function makeCockpit(index: () => number): Draw {
       ctx.stroke();
       roundRect(ctx, p.x + 10, p.y + 10, 26, 26, 6);
       {
-        const hex = nd.logo ? `#${nd.logo.hex}` : nd.color;
+        const logo = "logo" in nd ? (nd.logo as Logo | undefined) : undefined;
+        const fullColour = logo && !logo.hex;
+        const hex = logo?.hex ? `#${logo.hex}` : nd.color;
         const neutral = luminance(hex) < 0.04 || luminance(hex) > 0.8;
-        ctx.fillStyle = neutral ? c.surface2 : rgba(hex, 0.12);
+        ctx.fillStyle = fullColour ? "#fbfaf7" : neutral ? c.surface2 : rgba(hex, 0.12);
         ctx.fill();
-        ctx.strokeStyle = neutral ? c.borderStrong : rgba(hex, 0.35);
+        ctx.strokeStyle = fullColour ? "rgba(27,26,23,0.1)" : neutral ? c.borderStrong : rgba(hex, 0.35);
         ctx.lineWidth = 1;
         ctx.stroke();
-        if (nd.logo) {
-          ctx.save();
-          ctx.translate(p.x + 16, p.y + 16);
-          ctx.scale(14 / 24, 14 / 24);
-          ctx.fillStyle = neutral ? c.fg : hex;
-          ctx.fill(logoPath(nd.logo.path));
-          ctx.restore();
+        if (logo) {
+          const img = logoImage(logo, neutral ? c.fg : hex);
+          if (img.complete && img.naturalWidth) ctx.drawImage(img, p.x + 15, p.y + 15, 16, 16);
         } else text(ctx, nd.mark, p.x + 23, p.y + 23, { size: nd.mark.length >= 3 ? 8.5 : 10, color: neutral ? c.fg : hex, align: "center", font: "sans", weight: 700 });
       }
       text(ctx, nd.label.length > 17 ? `${nd.label.slice(0, 16)}…` : nd.label, p.x + 44, p.y + 17, { size: 12.5, color: c.fg, font: "sans", weight: 600 });
