@@ -1,4 +1,4 @@
-import type { ArchitectureSpec } from "@preflight/core";
+import type { ArchitectureSpec } from "@orrery/core";
 
 /**
  * The user's designs, kept in this browser (localStorage). Nothing is uploaded: a design leaves the machine only
@@ -12,8 +12,8 @@ export interface SavedDesign {
   spec: ArchitectureSpec;
 }
 
-const KEY = "preflight-designs-v1";
-const CURRENT = "preflight-current-design";
+const KEY = "orrery-designs-v1";
+const CURRENT = "orrery-current-design";
 
 function read(): SavedDesign[] {
   try {
@@ -92,7 +92,7 @@ export function timeAgo(ms: number, now = Date.now()): string {
 /** Small "tour seen" style flags. */
 export function getFlag(name: string): boolean {
   try {
-    return localStorage.getItem(`preflight-flag-${name}`) === "1";
+    return localStorage.getItem(`orrery-flag-${name}`) === "1";
   } catch {
     return true; // no storage: don't nag every load
   }
@@ -100,8 +100,8 @@ export function getFlag(name: string): boolean {
 
 export function setFlag(name: string, on = true): void {
   try {
-    if (on) localStorage.setItem(`preflight-flag-${name}`, "1");
-    else localStorage.removeItem(`preflight-flag-${name}`);
+    if (on) localStorage.setItem(`orrery-flag-${name}`, "1");
+    else localStorage.removeItem(`orrery-flag-${name}`);
   } catch {
     /* private mode */
   }
