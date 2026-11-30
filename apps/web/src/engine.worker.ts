@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { monteCarlo, optimize, resolveArchitecture, simulate, type ArchitectureSpec } from "@preflight/core";
+import { monteCarlo, optimize, resolveArchitecture, simulate, type ArchitectureSpec } from "@orrery/core";
 
 export type WorkerRequest =
   | { id: number; kind: "simulate"; spec: ArchitectureSpec; scenario: string; seed?: number }
