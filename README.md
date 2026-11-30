@@ -1,6 +1,6 @@
 # Preflight Data Studio
 
-**Load-test your data architecture before it exists.**
+**Break your data platform before production does.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -202,13 +202,19 @@ number. See [docs/ENGINE.md](docs/ENGINE.md) for every assumption.
 ## Development
 
 ```bash
-npm test            # 120 tests: physics, servers, products, analysis, codegen, importers, agent (scripted API), MCP, CLI
+npm test            # 122 tests: physics, servers, products, analysis, codegen, importers, agent (scripted API), MCP, CLI
 npm run typecheck   # TypeScript 7, strict
 npm run dev:web     # studio with hot reload (run `npm run serve` alongside for /api)
 ```
 
-No license has been chosen yet.
-
 ## License
 
 [MIT](LICENSE) © 2026 Med-Dev-99
+
+### Product logos
+
+Product and vendor logos are trademarks of their owners, shown only to identify the products the catalog models. The
+icon data comes from [SVG Logos](https://github.com/gilbarbara/logos) and [Simple Icons](https://simpleicons.org) (CC0),
+[theSVG](https://github.com/glincker/thesvg) (MIT) and [selfh.st/icons](https://selfh.st/icons) (CC BY 4.0, © selfh.st).
+Vendors none of those sets carry use their GitHub organisation avatar, stored in
+[apps/web/public/brand/](apps/web/public/brand/NOTICE.md); those images are not openly licensed.
