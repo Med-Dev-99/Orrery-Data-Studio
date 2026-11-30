@@ -1,0 +1,41 @@
+# Production service for orrery.mohamedelkorchi.com, installed at /opt/orrery/compose.yaml.
+#
+# Started only by /usr/local/sbin/orrery-gateway, as project orrery-blue or orrery-green with
+# ORRERY_IMAGE=orrery-studio:<revision>. A new release runs next to the old one until it is healthy, so
+# deploys have no downtime. The FIREBRIDGE proxy terminates TLS and reaches the studio through the alias
+# orrery-app on the shared network; no host port is published.
+#
+# No ANTHROPIC_API_KEY on purpose: on a public site anyone could spend it through /api/agent. The AI
+# architect panel then explains that it needs a key, and everything else works.
+services:
+  studio:
+    image: ${ORRERY_IMAGE:?set by orrery-gateway}
+    restart: unless-stopped
+    user: '1000:1000' # node:node in the runtime image
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:size=64m,mode=1777'] # tsx keeps its compile cache here
+    environment:
+      NODE_ENV: production
+    networks:
+      web:
+        aliases: [orrery-app]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4173/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 1s
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+
+networks:
+  web:
+    external: true
+    name: firebridge-webapp_web
