@@ -1,12 +1,12 @@
 # docker compose up -d   →   http://localhost:4173 (landing) · http://localhost:4173/studio
 # Optional: export ANTHROPIC_API_KEY=... before `up` to enable the AI architect.
 services:
-  preflight:
+  orrery:
     build: .
-    image: preflight-data-studio:latest
-    container_name: preflight
+    image: orrery-data-studio:latest
+    container_name: orrery
     ports:
-      - "${PREFLIGHT_HOST_PORT:-4173}:4173"
+      - "${ORRERY_HOST_PORT:-4173}:4173"
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     restart: unless-stopped
