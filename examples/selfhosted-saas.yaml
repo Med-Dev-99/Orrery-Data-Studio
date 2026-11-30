@@ -1,0 +1,263 @@
+# A small product-analytics SaaS self-hosted on three Hetzner servers.
+# Try:  preflight hosting examples/selfhosted-saas.yaml
+#       preflight simulate examples/selfhosted-saas.yaml --scenario launch_day
+#       preflight generate examples/selfhosted-saas.yaml --target selfhost -o out/
+version: 1
+name: selfhosted-saas
+description: Website + API + event pipeline on three VPS (edge, data, ops) with offsite backups, monitoring and a VPN.
+owner: founders
+settings:
+  currency: USD
+  region: eu-central
+  headroom: 80%
+  labourRate: 60
+
+components:
+  # ---------------------------------------------------------------- servers
+  vps_edge:
+    type: hetzner.cloud_cx
+    label: edge-1 (CX33)
+    params:
+      plan: hetzner.cx33
+      location: nbg1
+      privateNetwork: saas
+
+  vps_data:
+    type: hetzner.cloud_ccx
+    label: data-1 (CCX23)
+    params:
+      plan: hetzner.ccx23
+      volumeGb: 200
+      location: nbg1
+      privateNetwork: saas
+
+  vps_ops:
+    type: hetzner.cloud_cx
+    label: ops-1 (CX23)
+    params:
+      plan: hetzner.cx23
+      location: fsn1
+      privateNetwork: saas
+
+  # ---------------------------------------------------------------- traffic
+  visitors:
+    type: source.events
+    label: Website visitors
+    params:
+      rate: 120/s
+      recordSize: 2KB
+      profile: diurnal
+      peakToAvg: 2.5
+      peakHour: 14
+
+  tracker:
+    type: source.events
+    label: Tracking SDK events
+    params:
+      rate: 800/s
+      recordSize: 900B
+      profile: diurnal
+      peakToAvg: 2.2
+      peakHour: 14
+      keys: 40k
+      keySkew: 0.8
+    data:
+      classification: pii
+      residency: eu
+      retention: 400d
+
+  cdn:
+    type: cloudflare.cdn
+    label: Cloudflare
+    params:
+      selectivity: 30%
+      responseSize: 60KB
+
+  # ---------------------------------------------------------------- edge server
+  web_proxy:
+    type: caddy
+    label: Caddy (app.example.com)
+    host: vps_edge
+    params:
+      responseSize: 25KB
+
+  events_proxy:
+    type: caddy
+    label: Caddy (events.example.com)
+    host: vps_edge
+    params:
+      responseSize: 200B
+
+  web_app:
+    type: app.nextjs
+    label: Web app (Next.js)
+    host: vps_edge
+    params:
+      replicas: 2
+
+  api:
+    type: app.node
+    label: API (Node.js)
+    host: vps_edge
+    params:
+      replicas: 2
+
+  collector:
+    type: app.go
+    label: Event collector (Go)
+    host: vps_edge
+    params:
+      replicas: 1
+
+  cache:
+    type: valkey
+    label: Sessions cache
+    host: vps_edge
+    params:
+      nodes: 1
+      replicasPerShard: 0
+      hostMemory: 0.5
+
+  # ---------------------------------------------------------------- data server
+  events_bus:
+    type: redpanda.self_hosted
+    label: events topic
+    host: vps_data
+    params:
+      partitions: 12
+      brokers: 1
+      replication: 1
+      retention: 3d
+
+  ingest_worker:
+    type: docker.container
+    label: ClickHouse loader
+    host: vps_data
+    params:
+      replicas: 2
+      concurrencyPerReplica: 50
+      serviceTime: 2ms
+      cpu: 0.5
+      memory: 0.5
+
+  analytics_db:
+    type: clickhouse
+    label: Analytics DB (ClickHouse)
+    host: vps_data
+    params:
+      nodes: 1
+      hostCpu: 2
+      hostMemory: 6
+      hostDisk: 40
+
+  app_db:
+    type: postgres.self_hosted
+    label: App DB (PostgreSQL)
+    host: vps_data
+    params:
+      instanceClass: r6g.large
+      storageGb: 60
+
+  # ---------------------------------------------------------------- ops server
+  prometheus:
+    type: prometheus.self_hosted
+    label: Prometheus
+    host: vps_ops
+
+  grafana:
+    type: grafana.oss
+    label: Grafana
+    host: vps_ops
+
+  logs:
+    type: loki.self_hosted
+    label: Loki
+    host: vps_ops
+
+  uptime:
+    type: uptime_kuma
+    label: Uptime Kuma
+    host: vps_ops
+
+  vpn:
+    type: tailscale
+    label: Tailscale (admin access)
+
+  firewall:
+    type: fail2ban
+    label: fail2ban + UFW
+    host: vps_edge
+
+  # ---------------------------------------------------------------- backups
+  storage_box:
+    type: hetzner.storage_box
+    label: Storage Box (backups)
+    params:
+      initialSize: 0
+
+  offsite:
+    type: backblaze.b2
+    label: Backblaze B2 (backups)
+    params:
+      initialSize: 0
+
+  app_db_backup:
+    type: pgbackrest
+    label: Postgres backups (pgBackRest)
+    host: vps_data
+    params:
+      of: app_db
+      destination: storage_box
+      schedule: "0 3 * * *"
+
+  analytics_backup:
+    type: restic
+    label: ClickHouse backups (restic)
+    host: vps_data
+    params:
+      of: analytics_db
+      destination: offsite
+      schedule: "30 3 * * *"
+      changeRate: 8%
+
+flows:
+  - visitors -> cdn -> web_proxy
+  - { from: web_proxy, to: web_app, weight: 3 }
+  - { from: web_proxy, to: api, weight: 1 }
+  - { from: api, to: app_db, fraction: 25%, label: writes }
+  - api -> cache
+  - tracker -> events_proxy -> collector -> events_bus -> ingest_worker -> analytics_db
+
+slos:
+  api_latency:
+    type: latency
+    from: visitors
+    to: api
+    percentile: p99
+    threshold: 400ms
+    description: 99% of API requests answered within 400 ms
+  fresh_analytics:
+    type: freshness
+    target: analytics_db
+    threshold: 2m
+  no_event_loss:
+    type: data_loss
+    max: 0
+  budget:
+    type: cost
+    budget: 1200
+
+scenarios:
+  launch_day:
+    description: A launch triples traffic for two hours in the afternoon
+    traffic:
+      spikes:
+        - { at: "13:30", duration: 2h, factor: 3, ramp: 10m }
+  data_server_down:
+    description: The data server is unreachable for 20 minutes at peak (host failure, kernel update gone wrong)
+    incidents:
+      - { type: outage, target: vps_data, at: "14:00", duration: 20m }
+  growth:
+    description: Used by the capacity runway
+    growth: 12%
+    months: 18
