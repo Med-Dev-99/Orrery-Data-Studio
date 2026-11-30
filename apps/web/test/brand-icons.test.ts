@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getPreset, listPresets } from "@preflight/core";
+import { getPreset, listPresets } from "@orrery/core";
 import { BRAND_ICONS } from "../src/brandIcons";
 import { BRAND_GLYPHS } from "../src/brandGlyphs";
 
