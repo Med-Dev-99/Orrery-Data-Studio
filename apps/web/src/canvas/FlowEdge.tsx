@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, useStore as useFlowStore, type Edge, type EdgeProps } from "@xyflow/react";
-import { formatNumber, type Health } from "@preflight/core";
+import { formatNumber, type Health } from "@orrery/core";
 import { HEALTH_COLORS } from "../ui";
 import { FAR_ZOOM } from "./ComponentNode";
 
