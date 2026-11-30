@@ -1,5 +1,5 @@
 # The modern batch data stack: SaaS + database → ELT → warehouse → dbt → dashboards + reverse ETL.
-# Try:  preflight review examples/batch-elt.yaml   and   preflight optimize examples/batch-elt.yaml
+# Try:  orrery review examples/batch-elt.yaml   and   orrery optimize examples/batch-elt.yaml
 version: 1
 name: batch-elt
 description: Salesforce and the product database land in Snowflake hourly; dbt builds marts nightly for 06:00 executive dashboards.
