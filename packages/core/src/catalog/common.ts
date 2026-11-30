@@ -44,7 +44,7 @@ export const costFactorParam: ParamDef = {
   default: 1,
   min: 0,
   description:
-    "Multiplier applied to every cost of this component. Set it from your real bill (preflight calibrate cost) so projections match reality.",
+    "Multiplier applied to every cost of this component. Set it from your real bill (orrery calibrate cost) so projections match reality.",
   advanced: true,
 };
 
