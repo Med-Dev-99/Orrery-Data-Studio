@@ -61,7 +61,7 @@ export async function startServer(opts: ServerOptions): Promise<void> {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
       if (url.pathname === "/api/health") {
-        json(res, 200, { ok: true, version: "0.1.0", agent: { configured: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN), note: "Uses ANTHROPIC_API_KEY or an `ant auth login` profile." } });
+        json(res, 200, { ok: true, version: "0.1.0", revision: process.env.ORRERY_REVISION ?? "dev", agent: { configured: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN), note: "Uses ANTHROPIC_API_KEY or an `ant auth login` profile." } });
         return;
       }
       if (url.pathname === "/api/agent" && req.method === "POST") {
