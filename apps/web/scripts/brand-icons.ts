@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as si from "simple-icons";
-import { listPresets } from "@preflight/core";
+import { listPresets } from "@orrery/core";
 
 const require = createRequire(import.meta.url);
 
