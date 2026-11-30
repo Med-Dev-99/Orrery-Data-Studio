@@ -1,0 +1,189 @@
+{
+ "metadata": {
+  "dbt_version": "1.9.4",
+  "adapter_type": "snowflake",
+  "project_name": "jaffle_shop"
+ },
+ "nodes": {
+  "model.jaffle_shop.stg_customers": {
+   "unique_id": "model.jaffle_shop.stg_customers",
+   "resource_type": "model",
+   "name": "stg_customers",
+   "description": "",
+   "config": {
+    "materialized": "view",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "source.jaffle_shop.raw.customers"
+    ]
+   }
+  },
+  "model.jaffle_shop.stg_orders": {
+   "unique_id": "model.jaffle_shop.stg_orders",
+   "resource_type": "model",
+   "name": "stg_orders",
+   "description": "Orders, deduplicated",
+   "config": {
+    "materialized": "incremental",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "source.jaffle_shop.raw.orders"
+    ]
+   }
+  },
+  "model.jaffle_shop.stg_payments": {
+   "unique_id": "model.jaffle_shop.stg_payments",
+   "resource_type": "model",
+   "name": "stg_payments",
+   "description": "",
+   "config": {
+    "materialized": "incremental",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "source.jaffle_shop.stripe.payments"
+    ]
+   }
+  },
+  "model.jaffle_shop.int_order_payments": {
+   "unique_id": "model.jaffle_shop.int_order_payments",
+   "resource_type": "model",
+   "name": "int_order_payments",
+   "description": "",
+   "config": {
+    "materialized": "ephemeral",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.stg_orders",
+     "model.jaffle_shop.stg_payments"
+    ]
+   }
+  },
+  "model.jaffle_shop.dim_customers": {
+   "unique_id": "model.jaffle_shop.dim_customers",
+   "resource_type": "model",
+   "name": "dim_customers",
+   "description": "One row per customer",
+   "config": {
+    "materialized": "table",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.stg_customers",
+     "model.jaffle_shop.int_order_payments"
+    ]
+   }
+  },
+  "model.jaffle_shop.fct_orders": {
+   "unique_id": "model.jaffle_shop.fct_orders",
+   "resource_type": "model",
+   "name": "fct_orders",
+   "description": "",
+   "config": {
+    "materialized": "incremental",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.stg_orders",
+     "model.jaffle_shop.int_order_payments"
+    ]
+   }
+  },
+  "model.jaffle_shop.fct_revenue_daily": {
+   "unique_id": "model.jaffle_shop.fct_revenue_daily",
+   "resource_type": "model",
+   "name": "fct_revenue_daily",
+   "description": "",
+   "config": {
+    "materialized": "table",
+    "tags": []
+   },
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.fct_orders"
+    ]
+   }
+  },
+  "test.jaffle_shop.not_null_stg_orders_id": {
+   "unique_id": "test.jaffle_shop.not_null_stg_orders_id",
+   "resource_type": "test",
+   "name": "not_null_stg_orders_id",
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.stg_orders"
+    ]
+   }
+  }
+ },
+ "sources": {
+  "source.jaffle_shop.raw.customers": {
+   "unique_id": "source.jaffle_shop.raw.customers",
+   "resource_type": "source",
+   "source_name": "raw",
+   "name": "customers",
+   "freshness": null
+  },
+  "source.jaffle_shop.raw.orders": {
+   "unique_id": "source.jaffle_shop.raw.orders",
+   "resource_type": "source",
+   "source_name": "raw",
+   "name": "orders",
+   "freshness": {
+    "warn_after": {
+     "count": 6,
+     "period": "hour"
+    },
+    "error_after": {
+     "count": 12,
+     "period": "hour"
+    }
+   }
+  },
+  "source.jaffle_shop.stripe.payments": {
+   "unique_id": "source.jaffle_shop.stripe.payments",
+   "resource_type": "source",
+   "source_name": "stripe",
+   "name": "payments",
+   "freshness": {
+    "warn_after": {
+     "count": 2,
+     "period": "hour"
+    },
+    "error_after": {
+     "count": 6,
+     "period": "hour"
+    }
+   }
+  }
+ },
+ "exposures": {
+  "exposure.jaffle_shop.exec_kpis": {
+   "unique_id": "exposure.jaffle_shop.exec_kpis",
+   "resource_type": "exposure",
+   "name": "exec_kpis",
+   "type": "dashboard",
+   "label": "Executive KPIs",
+   "depends_on": {
+    "nodes": [
+     "model.jaffle_shop.dim_customers",
+     "model.jaffle_shop.fct_revenue_daily"
+    ]
+   },
+   "owner": {
+    "name": "finance"
+   },
+   "meta": {
+    "freshness_sla": "26h"
+   }
+  }
+ }
+}
