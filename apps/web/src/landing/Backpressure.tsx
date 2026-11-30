@@ -61,7 +61,7 @@ export function Backpressure() {
             <h2 className="mt-4 mb-0 text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance sm:text-[46px]">Feel the backpressure.</h2>
           </div>
           <p className="m-0 max-w-[560px] text-[16px] leading-relaxed text-muted">
-            One producer, one bounded buffer, one consumer. Push arrivals past the consumer's capacity and the backlog grows linearly; once the buffer is full, records are dropped. A production platform chains dozens of these. Preflight simulates every one of them, tick by tick.
+            One producer, one bounded buffer, one consumer. Push arrivals past the consumer's capacity and the backlog grows linearly; once the buffer is full, records are dropped. A production platform chains dozens of these. Orrery simulates every one of them, tick by tick.
           </p>
         </div>
         <div className="mt-10 overflow-hidden rounded-[14px] border border-border bg-background">
