@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.preflight/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+out/
+generated/
+apps/web/test-results/
