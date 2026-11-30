@@ -50,7 +50,8 @@ import {
 } from "lucide-react";
 import { getComponentType, getPreset, type ComponentType, type Preset } from "@preflight/core";
 import { FAMILY_COLORS } from "./ui";
-import { readableOn } from "./color";
+import { logoFill, logoTileStyle, readableOn } from "./color";
+import { BRAND_ICONS } from "./brandIcons";
 
 /** Icon names used by the catalog (`ComponentType.icon`) mapped to icon components. */
 const ICONS: Record<string, LucideIcon> = {
@@ -110,15 +111,25 @@ export function TypeIcon({ name, size = 15, strokeWidth = 1.8 }: { name: string;
 export { readableOn };
 
 /**
- * Product tile: a monogram on the product colour for presets, or the behaviour icon on a tinted tile for
- * generic types. Monograms are deliberately not logos.
+ * Product tile: the product's real logo when Simple Icons has it (brandIcons.ts), otherwise a monogram on the product
+ * colour; generic types show their behaviour icon on a tinted tile.
  */
 export function ProductTile({ preset, type, size = 28 }: { preset?: Preset; type?: ComponentType; size?: number }) {
+  const logo = preset ? BRAND_ICONS[preset.id] : undefined;
+  if (logo) {
+    return (
+      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: Math.max(5, Math.round(size * 0.24)), ...logoTileStyle(logo.hex) }} aria-hidden title={logo.title}>
+        <svg viewBox="0 0 24 24" width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} fill={logoFill(logo.hex)}>
+          <path d={logo.path} />
+        </svg>
+      </span>
+    );
+  }
   if (preset) {
     const mark = preset.mark;
     const fs = Math.round(size * (mark.length >= 4 ? 0.3 : mark.length === 3 ? 0.34 : mark.length === 2 ? 0.4 : 0.52));
     return (
-      <span className="inline-flex shrink-0 select-none items-center justify-center rounded-md font-bold tracking-tight leading-none shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ width: size, height: size, background: preset.color, color: readableOn(preset.color), fontSize: fs, borderRadius: Math.max(5, Math.round(size * 0.24)) }} aria-hidden>
+      <span className="inline-flex shrink-0 select-none items-center justify-center border font-bold tracking-tight leading-none" style={{ width: size, height: size, ...logoTileStyle(preset.color), color: logoFill(preset.color), fontSize: fs, borderRadius: Math.max(5, Math.round(size * 0.24)) }} aria-hidden>
         {mark}
       </span>
     );
