@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import facts from "./facts.json";
 import { Scene, rgba, roundRect, text, type Draw } from "./anim";
-import { readableOn } from "../color";
+import { luminance } from "../color";
+
+const pathCache = new Map<string, Path2D>();
+const logoPath = (d: string) => {
+  let p = pathCache.get(d);
+  if (!p) pathCache.set(d, (p = new Path2D(d)));
+  return p;
+};
 import { cn } from "../components/ui";
 
 const R = facts.recorder as Omit<typeof facts.recorder, "lag" | "load"> & { lag: Record<string, number[]>; load: Record<string, number[]> };
@@ -103,9 +110,23 @@ function makeCockpit(index: () => number): Draw {
       ctx.lineWidth = bad ? 1.6 : 1;
       ctx.stroke();
       roundRect(ctx, p.x + 10, p.y + 10, 26, 26, 6);
-      ctx.fillStyle = nd.color;
-      ctx.fill();
-      text(ctx, nd.mark, p.x + 23, p.y + 23, { size: nd.mark.length >= 3 ? 8.5 : 10, color: readableOn(nd.color), align: "center", font: "sans", weight: 700 });
+      {
+        const hex = nd.logo ? `#${nd.logo.hex}` : nd.color;
+        const neutral = luminance(hex) < 0.04 || luminance(hex) > 0.8;
+        ctx.fillStyle = neutral ? c.surface2 : rgba(hex, 0.12);
+        ctx.fill();
+        ctx.strokeStyle = neutral ? c.borderStrong : rgba(hex, 0.35);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        if (nd.logo) {
+          ctx.save();
+          ctx.translate(p.x + 16, p.y + 16);
+          ctx.scale(14 / 24, 14 / 24);
+          ctx.fillStyle = neutral ? c.fg : hex;
+          ctx.fill(logoPath(nd.logo.path));
+          ctx.restore();
+        } else text(ctx, nd.mark, p.x + 23, p.y + 23, { size: nd.mark.length >= 3 ? 8.5 : 10, color: neutral ? c.fg : hex, align: "center", font: "sans", weight: 700 });
+      }
       text(ctx, nd.label.length > 17 ? `${nd.label.slice(0, 16)}…` : nd.label, p.x + 44, p.y + 17, { size: 12.5, color: c.fg, font: "sans", weight: 600 });
       text(ctx, nd.product.length > 22 ? `${nd.product.slice(0, 21)}…` : nd.product, p.x + 44, p.y + 31, { size: 10, color: c.muted, font: "sans", weight: 400 });
       ctx.fillStyle = col;
