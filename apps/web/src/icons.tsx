@@ -1,0 +1,139 @@
+import {
+  AppWindow,
+  Archive,
+  BadgeCheck,
+  BellRing,
+  Blocks,
+  BrainCircuit,
+  ChartColumn,
+  ChartScatter,
+  Cloud,
+  Container,
+  Cpu,
+  Database,
+  DatabaseZap,
+  Download,
+  FileCode,
+  FileInput,
+  Flame,
+  Funnel,
+  GitBranch,
+  Globe,
+  Inbox,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  Library,
+  MemoryStick,
+  RadioTower,
+  Route,
+  Search,
+  Send,
+  Sheet,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  SquareFunction,
+  SquareTerminal,
+  Table,
+  Warehouse,
+  WavesHorizontal,
+  Workflow,
+  Zap,
+  Box,
+  Server,
+  LayoutGrid,
+  Split,
+  Wrench,
+  ArchiveRestore,
+  type LucideIcon,
+} from "lucide-react";
+import { getComponentType, getPreset, type ComponentType, type Preset } from "@preflight/core";
+import { FAMILY_COLORS } from "./ui";
+import { readableOn } from "./color";
+
+/** Icon names used by the catalog (`ComponentType.icon`) mapped to icon components. */
+const ICONS: Record<string, LucideIcon> = {
+  smartphone: Smartphone,
+  cpu: Cpu,
+  "database-zap": DatabaseZap,
+  cloud: Cloud,
+  "file-input": FileInput,
+  "git-branch": GitBranch,
+  download: Download,
+  funnel: Funnel,
+  globe: Globe,
+  route: Route,
+  layers: Layers,
+  waves: WavesHorizontal,
+  "radio-tower": RadioTower,
+  inbox: Inbox,
+  zap: Zap,
+  sparkles: Sparkles,
+  container: Container,
+  "square-function": SquareFunction,
+  "brain-circuit": BrainCircuit,
+  flame: Flame,
+  blocks: Blocks,
+  "file-code": FileCode,
+  archive: Archive,
+  table: Table,
+  sheet: Sheet,
+  database: Database,
+  "memory-stick": MemoryStick,
+  "chart-column": ChartColumn,
+  "key-round": KeyRound,
+  search: Search,
+  "chart-scatter": ChartScatter,
+  warehouse: Warehouse,
+  "square-terminal": SquareTerminal,
+  workflow: Workflow,
+  "layout-dashboard": LayoutDashboard,
+  send: Send,
+  "bell-ring": BellRing,
+  "app-window": AppWindow,
+  "shield-check": ShieldCheck,
+  "badge-check": BadgeCheck,
+  library: Library,
+  server: Server,
+  "layout-grid": LayoutGrid,
+  split: Split,
+  wrench: Wrench,
+  "archive-restore": ArchiveRestore,
+};
+
+export function TypeIcon({ name, size = 15, strokeWidth = 1.8 }: { name: string; size?: number; strokeWidth?: number }) {
+  const I = ICONS[name] ?? Box;
+  return <I size={size} strokeWidth={strokeWidth} aria-hidden />;
+}
+
+export { readableOn };
+
+/**
+ * Product tile: a monogram on the product colour for presets, or the behaviour icon on a tinted tile for
+ * generic types. Monograms are deliberately not logos.
+ */
+export function ProductTile({ preset, type, size = 28 }: { preset?: Preset; type?: ComponentType; size?: number }) {
+  if (preset) {
+    const mark = preset.mark;
+    const fs = Math.round(size * (mark.length >= 4 ? 0.3 : mark.length === 3 ? 0.34 : mark.length === 2 ? 0.4 : 0.52));
+    return (
+      <span className="inline-flex shrink-0 select-none items-center justify-center rounded-md font-bold tracking-tight leading-none shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ width: size, height: size, background: preset.color, color: readableOn(preset.color), fontSize: fs, borderRadius: Math.max(5, Math.round(size * 0.24)) }} aria-hidden>
+        {mark}
+      </span>
+    );
+  }
+  const fam = type ? FAMILY_COLORS[type.family] : "#64748b";
+  return (
+    <span className="inline-flex shrink-0 items-center justify-center rounded-md border" style={{ width: size, height: size, color: fam, background: `color-mix(in srgb, ${fam} 12%, transparent)`, borderColor: `color-mix(in srgb, ${fam} 30%, transparent)`, borderRadius: Math.max(5, Math.round(size * 0.24)) }} aria-hidden>
+      <TypeIcon name={type?.icon ?? "box"} size={Math.round(size * 0.55)} />
+    </span>
+  );
+}
+
+/** Tile for a spec type reference (preset id or base type id). */
+export function RefTile({ typeRef, size }: { typeRef: string; size?: number }) {
+  const preset = getPreset(typeRef);
+  const type = getComponentType(preset ? preset.type : typeRef);
+  return <ProductTile preset={preset} type={type} size={size} />;
+}
