@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Handle, Position, useStore as useFlowStore, type Node, type NodeProps } from "@xyflow/react";
-import { formatDuration, formatNumber, formatPct, getComponentType, getPreset, type Family, type Health } from "@preflight/core";
+import { formatDuration, formatNumber, formatPct, getComponentType, getPreset, type Family, type Health } from "@orrery/core";
 import { ProductTile } from "../icons";
 import { HEALTH_COLORS } from "../ui";
 import { cn } from "../components/ui";
