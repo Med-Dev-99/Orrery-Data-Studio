@@ -3,11 +3,11 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { architectureJsonSchema, catalogSummary, diffArchitectures, parseArchitectureYaml, presetSummary, stringifyArchitecture } from "@preflight/core";
-import { importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@preflight/importers";
-import { createToolContext, runTool, SPEC_FORMAT, toolDescriptions, toolSchemas, type ToolName } from "@preflight/agent";
+import { architectureJsonSchema, catalogSummary, diffArchitectures, parseArchitectureYaml, presetSummary, stringifyArchitecture } from "@orrery/core";
+import { importDbt, importOpenLineage, importTerraformState, parseOpenLineage } from "@orrery/importers";
+import { createToolContext, runTool, SPEC_FORMAT, toolDescriptions, toolSchemas, type ToolName } from "@orrery/agent";
 
-export interface PreflightMcpOptions {
+export interface OrreryMcpOptions {
   /** Directory file paths are resolved against; reads outside it are refused. */
   root?: string;
   /** Directory with example specs exposed as resources. */
@@ -17,11 +17,11 @@ export interface PreflightMcpOptions {
 
 const text = (t: string, isError = false) => ({ content: [{ type: "text" as const, text: t }], ...(isError ? { isError: true } : {}) });
 
-/** Builds the Preflight MCP server: simulate, review, optimize, diff and generate from any MCP client. */
-export function createPreflightMcpServer(opts: PreflightMcpOptions = {}): McpServer {
+/** Builds the Orrery MCP server: simulate, review, optimize, diff and generate from any MCP client. */
+export function createOrreryMcpServer(opts: OrreryMcpOptions = {}): McpServer {
   const root = realpathSync(resolve(opts.root ?? process.cwd()));
   const ctx = createToolContext(opts.runs ?? 12);
-  const server = new McpServer({ name: "preflight", version: "0.1.0" }, { instructions: `Preflight simulates data architectures before they are built. Write a spec, then validate → analyze → review → optimize → simulate. Every number you report must come from these tools.\n\n${SPEC_FORMAT}` });
+  const server = new McpServer({ name: "orrery", version: "0.1.0" }, { instructions: `Orrery simulates data architectures before they are built. Write a spec, then validate → analyze → review → optimize → simulate. Every number you report must come from these tools.\n\n${SPEC_FORMAT}` });
 
   const readInside = (p: string): string => {
     const full = resolve(root, p);
@@ -119,13 +119,13 @@ export function createPreflightMcpServer(opts: PreflightMcpOptions = {}): McpSer
     },
   );
 
-  server.registerResource("catalog", "preflight://catalog", { title: "Component catalog", description: "Every component type with parameters and defaults", mimeType: "application/json" }, async (uri) => ({
+  server.registerResource("catalog", "orrery://catalog", { title: "Component catalog", description: "Every component type with parameters and defaults", mimeType: "application/json" }, async (uri) => ({
     contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(catalogSummary(), null, 2) }],
   }));
-  server.registerResource("products", "preflight://products", { title: "Product catalog", description: "Named products (Amazon MSK, Confluent Cloud, DynamoDB, Pinecone...) usable as component types, with the behaviour model each maps to", mimeType: "application/json" }, async (uri) => ({
+  server.registerResource("products", "orrery://products", { title: "Product catalog", description: "Named products (Amazon MSK, Confluent Cloud, DynamoDB, Pinecone...) usable as component types, with the behaviour model each maps to", mimeType: "application/json" }, async (uri) => ({
     contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(presetSummary(), null, 2) }],
   }));
-  server.registerResource("spec-schema", "preflight://schema", { title: "Spec JSON Schema", description: "JSON Schema of the architecture spec", mimeType: "application/json" }, async (uri) => ({
+  server.registerResource("spec-schema", "orrery://schema", { title: "Spec JSON Schema", description: "JSON Schema of the architecture spec", mimeType: "application/json" }, async (uri) => ({
     contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(architectureJsonSchema(), null, 2) }],
   }));
   const examplesDir = opts.examplesDir;
@@ -137,7 +137,7 @@ export function createPreflightMcpServer(opts: PreflightMcpOptions = {}): McpSer
       files = [];
     }
     for (const f of files) {
-      server.registerResource(`example-${f.replace(/\.yaml$/, "")}`, `preflight://examples/${f}`, { title: `Example: ${f}`, mimeType: "application/yaml" }, async (uri) => ({
+      server.registerResource(`example-${f.replace(/\.yaml$/, "")}`, `orrery://examples/${f}`, { title: `Example: ${f}`, mimeType: "application/yaml" }, async (uri) => ({
         contents: [{ uri: uri.href, mimeType: "application/yaml", text: readFileSync(join(examplesDir, f), "utf8") }],
       }));
     }
@@ -152,7 +152,7 @@ export function createPreflightMcpServer(opts: PreflightMcpOptions = {}): McpSer
           role: "user",
           content: {
             type: "text",
-            text: `Design a data architecture for these requirements using the Preflight tools. Draft 2-3 different candidates as Preflight specs with SLOs and stress/failure scenarios; validate, analyze, review, optimize and simulate each; then compare them with the simulated numbers and recommend one with an ADR.\n\nRequirements:\n${requirements}`,
+            text: `Design a data architecture for these requirements using the Orrery tools. Draft 2-3 different candidates as Orrery specs with SLOs and stress/failure scenarios; validate, analyze, review, optimize and simulate each; then compare them with the simulated numbers and recommend one with an ADR.\n\nRequirements:\n${requirements}`,
           },
         },
       ],
@@ -161,7 +161,7 @@ export function createPreflightMcpServer(opts: PreflightMcpOptions = {}): McpSer
   return server;
 }
 
-export async function startStdioServer(opts: PreflightMcpOptions = {}): Promise<void> {
-  const server = createPreflightMcpServer(opts);
+export async function startStdioServer(opts: OrreryMcpOptions = {}): Promise<void> {
+  const server = createOrreryMcpServer(opts);
   await server.connect(new StdioServerTransport());
 }
