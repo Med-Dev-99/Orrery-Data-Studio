@@ -1,6 +1,6 @@
-# How Preflight simulates
+# How Orrery simulates
 
-Preflight has two tiers that share the same component models:
+Orrery has two tiers that share the same component models:
 
 1. **Analytic tier** (`analyze`, milliseconds): steady-state flow balance plus queueing theory. Used live in the
    studio, by the reviewer, the optimizer, the capacity runway and CI diffs.
@@ -77,7 +77,7 @@ p10/p50/p90 and Wilson confidence intervals for SLO pass rates.
 
 `packages/core/src/catalog/prices.ts`: public list prices (USD, us-east-1 or provider default), each with source,
 date and confidence. Override any key per spec (`settings.prices`), convert with `settings.fx`, or calibrate whole
-components from a FOCUS export (`preflight calibrate cost`).
+components from a FOCUS export (`orrery calibrate cost`).
 
 Product presets (`catalog/presets.ts`) never change the physics. Each resolved component carries its own price
 table (`settings.prices` plus the preset's vendor remaps), and every model reads prices through it, so the same
