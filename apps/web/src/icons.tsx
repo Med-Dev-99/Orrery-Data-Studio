@@ -48,7 +48,7 @@ import {
   ArchiveRestore,
   type LucideIcon,
 } from "lucide-react";
-import { getComponentType, getPreset, type ComponentType, type Preset } from "@preflight/core";
+import { getComponentType, getPreset, type ComponentType, type Preset } from "@orrery/core";
 import { FAMILY_COLORS } from "./ui";
 import { COLOR_LOGO_TILE, logoFill, logoTileStyle, readableOn } from "./color";
 import { BRAND_ICONS } from "./brandIcons";
