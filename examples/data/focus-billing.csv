@@ -1,4 +1,4 @@
-BilledCost,EffectiveCost,ServiceName,ResourceId,ChargePeriodStart,ChargePeriodEnd,x_preflight_component
+BilledCost,EffectiveCost,ServiceName,ResourceId,ChargePeriodStart,ChargePeriodEnd,x_orrery_component
 980.40,980.40,Amazon Kinesis Data Streams,arn:aws:kinesis:us-east-1:123456789012:stream/telemetry,2026-10-01T00:00:00Z,2026-11-01T00:00:00Z,
 2310.55,2310.55,AWS Lambda,arn:aws:lambda:us-east-1:123456789012:function:enrich,2026-10-01T00:00:00Z,2026-11-01T00:00:00Z,enrich
 16120.00,16120.00,Amazon Kinesis Firehose,arn:aws:firehose:us-east-1:123456789012:deliverystream/raw-archive,2026-10-01T00:00:00Z,2026-11-01T00:00:00Z,raw_archive
