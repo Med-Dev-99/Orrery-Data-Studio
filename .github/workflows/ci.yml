@@ -67,6 +67,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,19 +90,10 @@ jobs:
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             "$GRYPE" "$IMAGE:$GITHUB_SHA" --only-fixed --fail-on high
-      - name: Package the tested image for deployment
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: docker save "$IMAGE:$GITHUB_SHA" | gzip -n > orrery-image.tar.gz
-      - name: Keep the image for the deploy job
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: orrery-image-${{ github.sha }}
-          path: orrery-image.tar.gz
-          retention-days: 7
-          compression-level: 0
-          if-no-files-found: error
+      # The tested image is published, and the deploy job hands the server its digest: the server pulls exactly
+      # these bytes (VPS downloads are ~45 MB/s; uploads to it from GitHub's runners are ~50 KB/s).
       - name: Publish to GHCR
+        id: publish
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -111,6 +104,10 @@ jobs:
             docker tag "$IMAGE:$GITHUB_SHA" "$registry:$tag"
             docker push --quiet "$registry:$tag"
           done
+          digest="$(docker buildx imagetools inspect "$registry:$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "could not read the pushed digest: $digest" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "published $registry@$digest"
           docker logout ghcr.io
 
   deploy:
@@ -118,7 +115,7 @@ jobs:
     needs: [image, secrets]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     environment:
       name: production
       url: https://orrery.mohamedelkorchi.com
@@ -130,12 +127,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: deploy/ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: orrery-image-${{ github.sha }}
-      - name: Ship, switch blue/green, verify
+      - name: Pull by digest, switch blue/green, verify
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-        run: bash deploy/ci/deploy.sh orrery-image.tar.gz "$GITHUB_SHA"
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: bash deploy/ci/deploy.sh "$DIGEST" "$GITHUB_SHA"
