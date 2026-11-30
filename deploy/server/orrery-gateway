@@ -6,9 +6,13 @@ portfolio's gateway: the CI key of the `orrery-deploy` user is forced to run it 
 so whoever holds that key can do exactly this and nothing else. The action comes from SSH_ORIGINAL_COMMAND:
 
   status                       print the deployment receipt (JSON)
+  pull <revision> <digest>     pull ghcr.io/med-dev-99/orrery-data-studio@sha256:<digest> (the exact image CI
+                               tested and published), tag it orrery-studio:<revision> and verify its OCI source
+                               and revision labels. This is how CI deploys: the server downloads fast but
+                               receives uploads slowly (about 50 KB/s from GitHub's runners).
   image <revision> <sha256>    read `docker save | gzip` from stdin; check size, checksum and that the
                                archive only contains orrery-studio:<revision>; load it and verify its OCI
-                               source and revision labels
+                               source and revision labels (break-glass releases from a laptop)
   activate <revision>          blue/green switch to orrery-studio:<revision>, verified end to end
   rollback                     switch back to the previous revision (its image is kept locally)
 
@@ -33,6 +37,8 @@ RECEIPT = ROOT / 'deployment.json'
 LOG = ROOT / 'logs' / 'gateway.log'
 REPO = 'https://github.com/Med-Dev-99/Orrery-Data-Studio'
 IMAGE = 'orrery-studio'
+# The only registry repository the gateway pulls from; CI chooses the digest, never the repository.
+REGISTRY = 'ghcr.io/med-dev-99/orrery-data-studio'
 COLOURS = ('orrery-blue', 'orrery-green')
 SITE = 'orrery.mohamedelkorchi.com'
 MAX_BYTES = 512 * 1024**2
@@ -121,6 +127,20 @@ def receive(rev, digest):
         partial.unlink(missing_ok=True)
 
 
+def pull(rev, digest):
+    """Pull by digest: the bytes are exactly the ones CI smoke-tested and scanned, whatever happens to tags."""
+    ref = f'{REGISTRY}@sha256:{digest}'
+    run('docker', 'pull', '--quiet', ref, timeout=900)
+    run('docker', 'tag', ref, f'{IMAGE}:{rev}')
+    try:
+        verify_image(rev)
+    except Exception:
+        run('docker', 'image', 'rm', f'{IMAGE}:{rev}', check=False)
+        raise
+    run('docker', 'image', 'rm', ref, check=False)  # keep only the orrery-studio:<rev> name
+    say(json.dumps({'image': 'pulled', 'revision': rev, 'digest': f'sha256:{digest}'}))
+
+
 def public_revision():
     r = subprocess.run(['curl', '-fsS', '--max-time', '5', '--resolve', f'{SITE}:443:127.0.0.1',
                         f'https://{SITE}/api/health'], capture_output=True, text=True, env=ENV)
@@ -199,7 +219,9 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('another deployment is in progress') from None
-        if len(args) == 3 and args[0] == 'image' and REVISION.fullmatch(args[1]) and re.fullmatch(r'[0-9a-f]{64}', args[2]):
+        if len(args) == 3 and args[0] == 'pull' and REVISION.fullmatch(args[1]) and re.fullmatch(r'[0-9a-f]{64}', args[2]):
+            pull(args[1], args[2])
+        elif len(args) == 3 and args[0] == 'image' and REVISION.fullmatch(args[1]) and re.fullmatch(r'[0-9a-f]{64}', args[2]):
             receive(args[1], args[2])
         elif len(args) == 2 and args[0] == 'activate' and REVISION.fullmatch(args[1]):
             activate(args[1])
@@ -210,7 +232,7 @@ def main():
             say(f'rolling back {history[0]} → {history[1]}')
             activate(history[1])
         else:
-            raise ValueError('unsupported command (status | image <rev> <sha256> | activate <rev> | rollback)')
+            raise ValueError('unsupported command (status | pull <rev> <digest> | image <rev> <sha256> | activate <rev> | rollback)')
 
 
 if __name__ == '__main__':
