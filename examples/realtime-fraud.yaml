@@ -1,0 +1,155 @@
+# Real-time fraud detection for a mobile payments app.
+# Try:  preflight simulate examples/realtime-fraud.yaml --scenario black_friday --runs 30
+version: 1
+name: realtime-fraud
+description: Mobile payment events scored for fraud in < 2 s, archived in a lakehouse, daily ML features by 05:00.
+owner: data-platform
+settings:
+  currency: EUR
+  region: eu-west-1
+  headroom: 80%
+
+components:
+  mobile_app:
+    type: app.clickstream
+    label: Mobile app
+    params:
+      rate: 12k/s
+      recordSize: 1.2KB
+      peakToAvg: 1.8
+      peakHour: 20
+      keys: 3M
+      keySkew: 0.9
+    data:
+      classification: pii
+      residency: eu
+      retention: 400d
+
+  ingest_api:
+    type: aws.api_gateway
+    label: Ingestion API
+    params:
+      throttleRate: 5k/s
+      eventsPerRequest: 10
+
+  payments:
+    type: aws.msk
+    label: payments topic
+    params:
+      partitions: 32
+      brokers: 3
+      retention: 3d
+
+  fraud_scoring:
+    type: aws.managed_flink
+    label: Fraud scoring
+    params:
+      parallelism: 16
+      throughputPerSlot: 2.5k/s
+      processingLatency: 120ms
+      checkpointInterval: 60s
+      errorRate: 0.05%
+
+  scoring_dlq:
+    type: aws.sqs
+    label: Scoring DLQ
+    params:
+      retention: 14d
+
+  fraud_alerts:
+    type: pagerduty
+    label: Fraud alerts
+    params:
+      rateLimit: 800/s
+      valuePerHour: 20000
+
+  risk_db:
+    type: aws.rds_postgres
+    label: Risk scores DB
+    params:
+      instanceClass: r6g.2xlarge
+      multiAz: true
+
+  lake_writer:
+    type: aws.firehose
+    label: Lake delivery
+    params:
+      bufferInterval: 120s
+      throughputQuota: 40MB/s
+
+  lakehouse:
+    type: apache.iceberg
+    label: Payments lakehouse
+    params:
+      writers: 8
+      commitInterval: 2m
+      compaction: true
+      initialSize: 40TB
+
+  daily_features:
+    type: aws.emr
+    label: Daily ML features
+    params:
+      schedule: "0 2 * * *"
+      executors: 20
+      selectivity: 5%
+      sizeFactor: 40%
+
+  features:
+    type: aws.s3
+    label: Feature store (offline)
+    params:
+      initialSize: 2TB
+
+  model_training:
+    type: serving.app
+    label: Model training
+    params:
+      valuePerHour: 500
+
+flows:
+  - mobile_app -> ingest_api -> payments
+  - payments -> fraud_scoring
+  - fraud_scoring.errors -> scoring_dlq
+  - { from: fraud_scoring, to: fraud_alerts, fraction: 2% }
+  - { from: fraud_scoring, to: risk_db, fraction: 10%, label: medium/high risk only }
+  - payments -> lake_writer -> lakehouse
+  - lakehouse -> daily_features -> features -> model_training
+
+slos:
+  fraud_decision:
+    type: latency
+    from: mobile_app
+    to: fraud_alerts
+    percentile: p99
+    threshold: 2s
+    description: 99% of fraud alerts within 2 seconds of the payment
+  features_ready:
+    type: deadline
+    target: daily_features
+    by: "05:00"
+  no_data_loss:
+    type: data_loss
+    max: 0
+  budget:
+    type: cost
+    budget: 30000
+
+scenarios:
+  black_friday:
+    description: Evening traffic triples for two hours
+    traffic:
+      spikes:
+        - { at: "19:30", duration: 2h, factor: 3, ramp: 15m }
+  broker_trouble:
+    description: Scoring degraded to 40% for 45 minutes during the evening peak (noisy neighbour, GC storm)
+    incidents:
+      - { type: degradation, target: fraud_scoring, at: "19:45", duration: 45m, factor: 0.4 }
+  poison_pill:
+    description: A buggy app release sends malformed events
+    incidents:
+      - { type: poison_messages, target: fraud_scoring, at: "14:00", duration: 30m, fraction: 0.2% }
+  growth:
+    description: Used by the capacity runway
+    growth: 6%
+    months: 24
