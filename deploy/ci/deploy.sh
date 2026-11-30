@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Ships a tested image archive to the VPS through the deploy gateway, activates it and checks the public site.
+# Gets a tested image onto the VPS through the deploy gateway, activates it and checks the public site.
 #
-#   deploy/ci/deploy.sh <image.tar.gz> <revision>
+#   deploy/ci/deploy.sh sha256:<digest> <revision>   # CI: the server pulls the image CI published to ghcr.io
+#   deploy/ci/deploy.sh <image.tar.gz> <revision>    # break-glass: upload an archive (slow: uploads to the VPS
+#                                                    # are ~0.5 MB/s, its downloads ~45 MB/s)
 #
 # In CI:   DEPLOY_HOST=orrery-deploy@<ip>, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS are set; the key can only run
 #          the gateway, which receives the arguments as SSH_ORIGINAL_COMMAND.
 # Locally: `npm run deploy` (deploy/release-local.sh) uses root SSH and calls the same gateway.
 set -euo pipefail
 
-ARCHIVE="${1:?usage: deploy.sh <image.tar.gz> <revision>}"
-REVISION="${2:?usage: deploy.sh <image.tar.gz> <revision>}"
+SOURCE="${1:?usage: deploy.sh <sha256:digest | image.tar.gz> <revision>}"
+REVISION="${2:?usage: deploy.sh <sha256:digest | image.tar.gz> <revision>}"
 HOST="${DEPLOY_HOST:?DEPLOY_HOST is not set}"
 SITE="https://orrery.mohamedelkorchi.com"
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15)
@@ -24,9 +26,14 @@ else
   gateway() { "${SSH[@]}" "$HOST" "SSH_ORIGINAL_COMMAND='$*' /usr/local/sbin/orrery-gateway"; }
 fi
 
-sum="$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
-echo "▸ uploading image $REVISION ($(du -h "$ARCHIVE" | cut -f1))"
-gateway image "$REVISION" "$sum" < "$ARCHIVE"
+if [[ "$SOURCE" =~ ^sha256:([0-9a-f]{64})$ ]]; then
+  echo "▸ server pulls $SOURCE for $REVISION"
+  gateway pull "$REVISION" "${BASH_REMATCH[1]}" </dev/null
+else
+  sum="$(sha256sum "$SOURCE" | cut -d' ' -f1)"
+  echo "▸ uploading image $REVISION ($(du -h "$SOURCE" | cut -f1))"
+  gateway image "$REVISION" "$sum" < "$SOURCE"
+fi
 
 echo "▸ activating (blue/green)"
 gateway activate "$REVISION" </dev/null
