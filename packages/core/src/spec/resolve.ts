@@ -217,7 +217,7 @@ function resolveComponent(id: string, cs: ComponentSpec, settings: ResolvedSetti
     issues.push({
       severity: "error",
       path: `components.${id}.type`,
-      message: `Unknown component type "${cs.type}"${hint ? ` (did you mean "${hint}"?)` : ""}. Run "preflight catalog" to list types and products.`,
+      message: `Unknown component type "${cs.type}"${hint ? ` (did you mean "${hint}"?)` : ""}. Run "orrery catalog" to list types and products.`,
     });
     return undefined;
   }
