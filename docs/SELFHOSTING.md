@@ -1,6 +1,6 @@
 # Self-hosting: servers, placement, backups and the deploy bundle
 
-Preflight models designs that run on servers you rent or own (VPS, dedicated, bare metal, a home lab) as well as managed
+Orrery models designs that run on servers you rent or own (VPS, dedicated, bare metal, a home lab) as well as managed
 cloud services, and mixes of both. Servers are components; other components run on them with `host:`.
 
 ```yaml
@@ -16,8 +16,8 @@ components:
   db_backup: { type: pgbackrest, host: vps_data, params: { of: app_db, destination: offsite } }
 ```
 
-Run `preflight hosting <spec>` for the report, `preflight review` for findings, `preflight simulate` for the dynamics and
-`preflight generate <spec> --target selfhost` for the deploy bundle. The studio draws servers as frames: drag a
+Run `orrery hosting <spec>` for the report, `orrery review` for findings, `orrery simulate` for the dynamics and
+`orrery generate <spec> --target selfhost` for the deploy bundle. The studio draws servers as frames: drag a
 self-hosted component into a frame to place it, out of the frame to take it off.
 
 ## What is modelled
