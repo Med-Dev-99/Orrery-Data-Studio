@@ -1,3 +1,4 @@
+import "./storageMigration";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/ibm-plex-sans";
