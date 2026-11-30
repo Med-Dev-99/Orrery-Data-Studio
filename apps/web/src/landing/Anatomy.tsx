@@ -8,7 +8,7 @@ interface Stage {
   title: string;
   head: string;
   text: string;
-  /** What Preflight models at this stage (keep it true to the engine). */
+  /** What Orrery models at this stage (keep it true to the engine). */
   models: string;
   make: () => Draw;
   label: string;
@@ -105,7 +105,7 @@ export function Anatomy() {
                 <h3 className={cn("mt-3 mb-3 text-[26px] leading-tight font-semibold tracking-[-0.02em] transition-colors", i === active ? "text-foreground" : "text-foreground/55 lg:text-foreground/45")}>{s.head}</h3>
                 <p className="m-0 max-w-[440px] text-[15px] leading-relaxed text-muted">{s.text}</p>
                 <p className="mt-4 mb-0 max-w-[440px] font-mono text-[11.5px] leading-relaxed text-foreground/80">
-                  <span className="text-accent">Preflight models →</span> {s.models}
+                  <span className="text-accent">Orrery models →</span> {s.models}
                 </p>
                 <div className="mt-6 h-[300px] overflow-hidden rounded-[12px] border border-border bg-surface lg:hidden">
                   <Scene make={s.make} width={560} height={400} className="h-full w-full" label={s.label} />
