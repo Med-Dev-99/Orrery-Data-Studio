@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import type { ArchitectureSpec } from "@preflight/core";
+import type { ArchitectureSpec } from "@orrery/core";
 import { previewShape } from "./previewShape";
 import { ShapeSvg } from "./ShapeSvg";
 
