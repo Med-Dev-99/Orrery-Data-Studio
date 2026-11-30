@@ -30,7 +30,7 @@ export default function Studio() {
     useStore.getState().boot();
     document.title = "Studio · Preflight";
     return () => {
-      document.title = "Preflight · Load-test your data architecture before it exists";
+      document.title = "Preflight · Break your data platform before production does";
     };
   }, []);
 
