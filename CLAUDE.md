@@ -1,4 +1,4 @@
-# Preflight — notes for Claude
+# Orrery — notes for Claude
 
 Monorepo (npm workspaces, TypeScript 7, ESM, no build step for Node: run TS with `tsx`).
 
@@ -8,7 +8,7 @@ Monorepo (npm workspaces, TypeScript 7, ESM, no build step for Node: run TS with
 - `packages/agent`: Claude architect (`@anthropic-ai/sdk` tool runner) + shared tool layer used by `packages/mcp`.
 - `apps/cli`: `src/main.ts` (all commands, exported `main(argv)`), `src/server.ts` (studio + `/api/agent`).
 - `apps/web`: Vite + React 19 + @xyflow/react 12 + zustand; heavy work in `src/engine.worker.ts`. Routes (tiny router in
-  `src/router.ts`): `/` landing page (`src/landing/`, must not import `@preflight/core`: it reads `landing/facts.json`),
+  `src/router.ts`): `/` landing page (`src/landing/`, must not import `@orrery/core`: it reads `landing/facts.json`),
   `/studio` the app (lazy chunk; `?template=<example>`, `?new=blank`, `#spec=` share links are consumed by `store.boot()`).
 
 ## Commands
@@ -16,7 +16,7 @@ Monorepo (npm workspaces, TypeScript 7, ESM, no build step for Node: run TS with
 ```bash
 npm test                     # vitest, all packages (~6 s; the landing-facts test replays simulator runs)
 npm run typecheck            # node packages + web
-npm run build:web            # apps/web/dist, served by `preflight serve`
+npm run build:web            # apps/web/dist, served by `orrery serve`
 npm run landing:facts        # regenerate apps/web/src/landing/facts.json after catalog/engine/example changes
 npx tsx apps/cli/src/main.ts <command>
 npm run brand:icons          # regenerate apps/web/src/brandIcons.ts (product logos) after catalog changes
@@ -49,15 +49,17 @@ Install with `npm ci --legacy-peer-deps` (npm's arborist crashes on vitest peer 
   accents), ink `primary` for buttons, one signal-orange `accent` for the main action per screen; no indigo/violet.
 - Audience is data engineers and architects: use the standard terms (SLO, utilization, p99 latency, consumer lag,
   Monte Carlo, scenario, baseline) and back every one with an entry in `apps/web/src/glossary.ts` shown via
-  `<InfoTip term="…">`. No aviation metaphors in copy beyond the product name and the "preflight check".
+  `<InfoTip term="…">`. No aviation metaphors. The name is an orrery (a clockwork model of the solar system you run forward to see where
+  everything will be); orbit/clockwork imagery is the only brand metaphor, used sparingly.
   Spots the onboarding tour points at carry `data-tour="…"` (see `studio/Tour.tsx`); keep them when refactoring.
 - Studio replay: `Run simulation` autoplays (global loop in `Studio.tsx`, speed `playSpeed`); `ReplayHud` shows live
   status then the verdict; the Scenarios tab (`MatrixPanel`, `store.runMatrix`) simulates every scenario. Status words
   everywhere: PASS / SLO MISS / DATA LOSS (`matrixRow` in `store.ts`, mirrored in landing facts).
-- Designs persist in localStorage (`designs.ts`, autosaved by a store subscription); imports, templates and AI
+- Designs persist in localStorage (`designs.ts`, autosaved by a store subscription; keys are `orrery-*`, and
+  `storageMigration.ts`, imported first in `main.tsx`, moves keys from the old `preflight-*` name); imports, templates and AI
   candidates always open as a new design. Canvas notes are `spec.notes` (visual only, the engine ignores them).
 - Landing motion lives in `landing/scenes.ts` (canvas draw factories run by `<Scene>` in `landing/anim.tsx`, which pauses
-  off-screen and draws a still frame for reduced motion). Scenes are illustrations; the "Preflight models →" lines in
+  off-screen and draws a still frame for reduced motion). Scenes are illustrations; the "Orrery models →" lines in
   `Anatomy.tsx` must stay true to what the engine models.
 - The landing's flight recorder, departures board, hero "simulated" tabs and checklist replay seeded simulator runs
   stored in facts.json; the hero "On paper" tab and the CI card are the instant analytic estimate. Keep that split.
