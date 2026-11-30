@@ -1,0 +1,17 @@
+# docker compose up -d   →   http://localhost:4173 (landing) · http://localhost:4173/studio
+# Optional: export ANTHROPIC_API_KEY=... before `up` to enable the AI architect.
+services:
+  preflight:
+    build: .
+    image: preflight-data-studio:latest
+    container_name: preflight
+    ports:
+      - "${PREFLIGHT_HOST_PORT:-4173}:4173"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
