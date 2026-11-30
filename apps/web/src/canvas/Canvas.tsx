@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { applyNodeChanges, Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, useReactFlow, type Connection, type Edge, type FinalConnectionState, type Node, type NodeChange } from "@xyflow/react";
 import { FilePlus2, LayoutGrid, Maximize, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Redo2, StickyNote, Undo2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { flowNetwork, formatMoney, getPreset, profileOf, str, type Health } from "@preflight/core";
+import { flowNetwork, formatMoney, getPreset, profileOf, str, type Health } from "@orrery/core";
 import { useStore } from "../store";
 import { useTheme } from "../theme";
 import { FAMILY_COLORS, HEALTH_COLORS, healthOfRho } from "../ui";
@@ -95,11 +95,11 @@ export function Canvas() {
   useEffect(() => {
     const q = () => openQuickAddAtCenter();
     const n = () => addNoteAtCenter(true);
-    window.addEventListener("preflight:quick-add", q);
-    window.addEventListener("preflight:add-note", n);
+    window.addEventListener("orrery:quick-add", q);
+    window.addEventListener("orrery:add-note", n);
     return () => {
-      window.removeEventListener("preflight:quick-add", q);
-      window.removeEventListener("preflight:add-note", n);
+      window.removeEventListener("orrery:quick-add", q);
+      window.removeEventListener("orrery:add-note", n);
     };
   }, [openQuickAddAtCenter, addNoteAtCenter]);
 
@@ -424,7 +424,7 @@ export function Canvas() {
         e.dataTransfer.dropEffect = "move";
       }}
       onDrop={(e) => {
-        const type = e.dataTransfer.getData("application/preflight-type");
+        const type = e.dataTransfer.getData("application/orrery-type");
         if (!type) return;
         e.preventDefault();
         place(type, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }));
