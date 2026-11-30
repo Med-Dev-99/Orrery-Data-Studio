@@ -50,7 +50,7 @@ import {
 } from "lucide-react";
 import { getComponentType, getPreset, type ComponentType, type Preset } from "@preflight/core";
 import { FAMILY_COLORS } from "./ui";
-import { logoFill, logoTileStyle, readableOn } from "./color";
+import { COLOR_LOGO_TILE, logoFill, logoTileStyle, readableOn } from "./color";
 import { BRAND_ICONS } from "./brandIcons";
 
 /** Icon names used by the catalog (`ComponentType.icon`) mapped to icon components. */
@@ -118,10 +118,8 @@ export function ProductTile({ preset, type, size = 28 }: { preset?: Preset; type
   const logo = preset ? BRAND_ICONS[preset.id] : undefined;
   if (logo) {
     return (
-      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: Math.max(5, Math.round(size * 0.24)), ...logoTileStyle(logo.hex) }} aria-hidden title={logo.title}>
-        <svg viewBox="0 0 24 24" width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} fill={logoFill(logo.hex)}>
-          <path d={logo.path} />
-        </svg>
+      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: Math.max(5, Math.round(size * 0.24)), ...(logo.hex ? logoTileStyle(logo.hex) : COLOR_LOGO_TILE) }} aria-hidden>
+        <LogoSvg logo={logo} size={Math.round(size * (logo.hex ? 0.58 : 0.64))} />
       </span>
     );
   }
@@ -140,6 +138,11 @@ export function ProductTile({ preset, type, size = 28 }: { preset?: Preset; type
       <TypeIcon name={type?.icon ?? "box"} size={Math.round(size * 0.55)} />
     </span>
   );
+}
+
+/** A brand logo as inline SVG: single-colour marks are filled with the brand colour, full-colour logos as drawn. */
+export function LogoSvg({ logo, size, className }: { logo: { viewBox: string; body: string; hex?: string }; size?: number; className?: string }) {
+  return <svg viewBox={logo.viewBox} width={size} height={size} className={className} fill={logo.hex ? logoFill(logo.hex) : undefined} dangerouslySetInnerHTML={{ __html: logo.body }} />;
 }
 
 /** Tile for a spec type reference (preset id or base type id). */
