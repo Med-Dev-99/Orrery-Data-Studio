@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import facts from "./facts.json";
-import { COLOR_LOGO_TILE, logoFill, logoTileStyle } from "../color";
+import { logoFill, logoTileStyle } from "../color";
+import { landingImageUrl, landingTileStyle, type LandingLogo } from "./LogoSvg";
 import { cn } from "../components/ui";
 
 type Mode = "paper" | "normal" | "peak";
@@ -181,10 +182,18 @@ export function HeroInstrument() {
               <g key={nd.id} transform={`translate(${p.x},${p.y})`}>
                 <rect width={W} height={H} rx="9" fill="var(--surface)" stroke={h === "bad" ? "var(--bad)" : "var(--border-strong)"} strokeWidth={h === "bad" ? 1.6 : 1} style={{ transition: "stroke 400ms" }} />
                 {h === "bad" && <rect x="-4" y="-4" width={W + 8} height={H + 8} rx="12" fill="none" stroke="var(--bad)" strokeOpacity="0.25" strokeWidth="4" />}
-                {nd.logo ? (
+                {nd.logo && "image" in nd.logo ? (
                   <>
-                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: (nd.logo.hex ? logoTileStyle(nd.logo.hex) : COLOR_LOGO_TILE).background, stroke: (nd.logo.hex ? logoTileStyle(nd.logo.hex) : COLOR_LOGO_TILE).borderColor }} />
-                    <svg x="15" y="15" width="16" height="16" viewBox={nd.logo.viewBox} fill={nd.logo.hex ? logoFill(nd.logo.hex) : undefined} dangerouslySetInnerHTML={{ __html: nd.logo.body }} />
+                    <clipPath id={`tile-${nd.id}`}>
+                      <rect x="10.5" y="10.5" width="25" height="25" rx="6" />
+                    </clipPath>
+                    <image x="10.5" y="10.5" width="25" height="25" href={landingImageUrl(nd.logo.image as string)} clipPath={`url(#tile-${nd.id})`} preserveAspectRatio="xMidYMid slice" />
+                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" fill="none" style={{ stroke: landingTileStyle(nd.logo as LandingLogo).borderColor }} />
+                  </>
+                ) : nd.logo && "body" in nd.logo ? (
+                  <>
+                    <rect x="10.5" y="10.5" width="25" height="25" rx="6" style={{ fill: landingTileStyle(nd.logo as LandingLogo).background, stroke: landingTileStyle(nd.logo as LandingLogo).borderColor }} />
+                    <svg x="15" y="15" width="16" height="16" viewBox={nd.logo.viewBox as string} fill={"hex" in nd.logo && nd.logo.hex ? logoFill(nd.logo.hex as string) : undefined} dangerouslySetInnerHTML={{ __html: nd.logo.body as string }} />
                   </>
                 ) : (
                   <>
