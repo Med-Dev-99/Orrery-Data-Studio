@@ -22,7 +22,7 @@ import {
   type ReviewResult,
   type SimResult,
   type SpecPatch,
-} from "@preflight/core";
+} from "@orrery/core";
 import { autoLayout } from "./layout";
 import { runInWorker } from "./workerClient";
 import { EXAMPLES, getExample } from "./examples";
@@ -250,7 +250,7 @@ let analyseTimer: ReturnType<typeof setTimeout> | undefined;
 
 function readPanel(which: "library" | "inspector"): boolean {
   try {
-    const v = JSON.parse(localStorage.getItem("preflight-panels") ?? "{}") as { libraryOpen?: boolean; inspectorOpen?: boolean };
+    const v = JSON.parse(localStorage.getItem("orrery-panels") ?? "{}") as { libraryOpen?: boolean; inspectorOpen?: boolean };
     return (which === "library" ? v.libraryOpen : v.inspectorOpen) ?? true;
   } catch {
     return true;
@@ -589,7 +589,7 @@ export const useStore = create<State>((set, get) => {
     setPanels(p) {
       const next = { libraryOpen: p.library ?? get().libraryOpen, inspectorOpen: p.inspector ?? get().inspectorOpen };
       try {
-        localStorage.setItem("preflight-panels", JSON.stringify(next));
+        localStorage.setItem("orrery-panels", JSON.stringify(next));
       } catch {
         /* private mode */
       }
