@@ -1,0 +1,20 @@
+# Dogfooding: this repository's example architectures are checked like a user's would be.
+name: architecture-check
+on:
+  pull_request:
+    paths: ["examples/*.yaml"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./integrations/github-action
+        with:
+          specs: "examples/*.yaml"
+          runs: "10"
+          max-cost-increase: "25%"
