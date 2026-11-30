@@ -52,6 +52,10 @@ import { getComponentType, getPreset, type ComponentType, type Preset } from "@p
 import { FAMILY_COLORS } from "./ui";
 import { COLOR_LOGO_TILE, logoFill, logoTileStyle, readableOn } from "./color";
 import { BRAND_ICONS } from "./brandIcons";
+import { BRAND_GLYPHS } from "./brandGlyphs";
+
+/** Vendor avatar images live in public/brand/ and are served next to the app, wherever it is mounted. */
+export const brandImageUrl = (image: string) => `${import.meta.env.BASE_URL}${image}`;
 
 /** Icon names used by the catalog (`ComponentType.icon`) mapped to icon components. */
 const ICONS: Record<string, LucideIcon> = {
@@ -111,15 +115,32 @@ export function TypeIcon({ name, size = 15, strokeWidth = 1.8 }: { name: string;
 export { readableOn };
 
 /**
- * Product tile: the product's real logo when Simple Icons has it (brandIcons.ts), otherwise a monogram on the product
- * colour; generic types show their behaviour icon on a tinted tile.
+ * Product tile: the product's real logo (brandIcons.ts: an SVG mark, or the vendor's avatar image), a glyph for
+ * products that are not brands, otherwise a monogram on the product colour; generic types show their behaviour icon.
  */
 export function ProductTile({ preset, type, size = 28 }: { preset?: Preset; type?: ComponentType; size?: number }) {
   const logo = preset ? BRAND_ICONS[preset.id] : undefined;
-  if (logo) {
+  const radius = Math.max(5, Math.round(size * 0.24));
+  if (logo && "body" in logo) {
     return (
-      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: Math.max(5, Math.round(size * 0.24)), ...(logo.hex ? logoTileStyle(logo.hex) : COLOR_LOGO_TILE) }} aria-hidden>
+      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: radius, ...(logo.hex ? logoTileStyle(logo.hex) : COLOR_LOGO_TILE) }} aria-hidden>
         <LogoSvg logo={logo} size={Math.round(size * (logo.hex ? 0.58 : 0.64))} />
+      </span>
+    );
+  }
+  if (logo && "image" in logo) {
+    // Avatars are square brand images with their own background: they are the tile.
+    return (
+      <span className="inline-flex shrink-0 overflow-hidden border" style={{ width: size, height: size, borderRadius: radius, borderColor: COLOR_LOGO_TILE.borderColor }} aria-hidden>
+        <img src={brandImageUrl(logo.image)} alt="" width={size} height={size} loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+      </span>
+    );
+  }
+  const Glyph = logo && "glyph" in logo ? BRAND_GLYPHS[logo.glyph] : undefined;
+  if (Glyph && preset) {
+    return (
+      <span className="inline-flex shrink-0 items-center justify-center border" style={{ width: size, height: size, borderRadius: radius, ...logoTileStyle(preset.color), color: logoFill(preset.color) }} aria-hidden>
+        <Glyph size={Math.round(size * 0.55)} strokeWidth={1.8} />
       </span>
     );
   }
