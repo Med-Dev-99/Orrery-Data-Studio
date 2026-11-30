@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
-import { BASE_CATEGORY, CATEGORIES, CLOUD_LABELS, getComponentType, listComponentTypes, listPresets, profileOf, type Cloud, type ComponentType, type Preset } from "@preflight/core";
+import { BASE_CATEGORY, CATEGORIES, CLOUD_LABELS, getComponentType, listComponentTypes, listPresets, profileOf, type Cloud, type ComponentType, type Preset } from "@orrery/core";
 import { ProductTile } from "./icons";
 import { useStore } from "./store";
 import { Badge, Button, cn, Kbd, Tip } from "./components/ui";
@@ -53,7 +53,7 @@ export function libraryItems(): LibraryItem[] {
 
 function loadOpen(): Set<string> {
   try {
-    const raw = localStorage.getItem("preflight-library-open");
+    const raw = localStorage.getItem("orrery-library-open");
     if (raw) return new Set(JSON.parse(raw) as string[]);
   } catch {
     /* private mode */
@@ -81,7 +81,7 @@ export function Palette() {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       try {
-        localStorage.setItem("preflight-library-open", JSON.stringify([...next]));
+        localStorage.setItem("orrery-library-open", JSON.stringify([...next]));
       } catch {
         /* ignore */
       }
@@ -157,7 +157,7 @@ export function Palette() {
                         className="group flex cursor-grab items-center gap-2.5 rounded-[5px] px-1.5 py-1.5 hover:bg-surface-2 active:cursor-grabbing"
                         draggable
                         onDragStart={(e) => {
-                          e.dataTransfer.setData("application/preflight-type", it.ref);
+                          e.dataTransfer.setData("application/orrery-type", it.ref);
                           e.dataTransfer.effectAllowed = "move";
                         }}
                         onClick={() => useStore.getState().addComponent(it.ref)}
