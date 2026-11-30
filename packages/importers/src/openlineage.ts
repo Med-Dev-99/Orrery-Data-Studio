@@ -1,4 +1,4 @@
-import type { ArchitectureSpec, ComponentSpec, FlowSpec } from "@preflight/core";
+import type { ArchitectureSpec, ComponentSpec, FlowSpec } from "@orrery/core";
 import { safeId, type ImportResult } from "./dbt";
 
 export interface OpenLineageDataset {
