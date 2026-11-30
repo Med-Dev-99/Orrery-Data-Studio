@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from "@xyflow/react";
 import { Trash2 } from "lucide-react";
-import type { NoteColor } from "@preflight/core";
+import type { NoteColor } from "@orrery/core";
 import { useStore } from "../store";
 import { cn } from "../components/ui";
 
