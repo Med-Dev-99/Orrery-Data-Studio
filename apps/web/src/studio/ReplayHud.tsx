@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Pause, Play, RotateCcw, ScanSearch, SkipForward, X } from "lucide-react";
-import { formatDuration, formatMoney, formatSimClock, type SimResult } from "@preflight/core";
+import { formatDuration, formatMoney, formatSimClock, type SimResult } from "@orrery/core";
 import { matrixRow, useStore } from "../store";
 import { humanize } from "../glossary";
 import { cn } from "../components/ui";
