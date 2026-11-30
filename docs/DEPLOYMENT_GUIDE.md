@@ -723,6 +723,12 @@ File: [`.gitleaksignore`](../.gitleaksignore)
 ```
 The format is `commit:file:rule:line`. Any *new* secret anywhere else still fails the build.
 
+This guide itself then tripped the scanner. It quotes that same catalog line (section 6, above), and the next push
+failed the Secret scan with `File: docs/DEPLOYMENT_GUIDE.md … generic-api-key`, which blocked the deploy. Its exact
+fingerprint went into `.gitleaksignore` the same way, after checking that it was only the quote. That is the scanner
+doing its job: it does not know the difference between a key and a document *about* a key, so a human decides,
+for that one line only.
+
 ### Grype: known vulnerabilities (CVEs) in the image
 
 Grype lists every package in the image (Debian packages and npm packages) and compares versions with vulnerability
@@ -1155,7 +1161,7 @@ No other site may embed the studio in an `<iframe>` (prevents click-jacking).
 ```
 Send only the domain (not full URLs) to other sites. The page can never ask for the camera, microphone or location.
 ```nginx
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
 ```
 CSP is an allowlist of where the page may load things from. Even if an attacker managed to inject HTML, the browser
 would refuse to run scripts from anywhere else.
@@ -1163,13 +1169,21 @@ would refuse to run scripts from anywhere else.
 | Directive | Why this value |
 |---|---|
 | `default-src 'self'` | By default, only this origin. |
-| `script-src 'self'` | Only our bundled JS: no inline scripts, no CDNs. |
+| `script-src 'self' https://static.cloudflareinsights.com` | Our bundled JS, plus the Cloudflare Web Analytics beacon (see below). No inline scripts, no other CDNs. |
 | `style-src 'self' 'unsafe-inline'` | React sets inline `style=""` attributes, so they must be allowed. |
 | `img-src 'self' data: blob:` | Our images, inline `data:` images and generated blobs (exports). |
 | `font-src 'self' data:` | IBM Plex is bundled with the app. |
 | `worker-src 'self' blob:` | The simulation engine runs in a Web Worker. |
-| `connect-src 'self'` | `fetch` may only call our own API. |
+| `connect-src 'self' https://cloudflareinsights.com` | `fetch` may only call our own API, plus the analytics beacon's report endpoint. |
 | `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'` | Close old attack paths: plugins, `<base>` tricks, embedding, posting forms elsewhere. |
+
+> **How the Cloudflare exception was found.** The first version allowed only `'self'`. After the first deploy, a
+> headless browser opened the live site and printed the console errors. There were two:
+> `Loading the script 'https://static.cloudflareinsights.com/beacon.min.js…' violates … "script-src 'self'"`.
+> Cloudflare Web Analytics is enabled for the whole `mohamedelkorchi.com` zone, so Cloudflare **injects** its beacon
+> into every HTML page it proxies, even though our code never includes it. The fix allows exactly that one script
+> origin and its report endpoint, nothing wider. **Lesson: test the real public URL in a real browser and read the
+> console; CSP problems only show up there.**
 
 ```nginx
         location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
@@ -1228,8 +1242,10 @@ therefore follows this exact procedure:
 
 1. **Check the neighbours first.** `ogote.com` and `mohamedelkorchi.com` must answer 200 *before* anything changes.
    Otherwise it stops, so you never get blamed for, or confused by, an outage that already existed.
-2. **Insert the block** before the final `}` of the `http { }` section, unless the marker is already there
-   (idempotent: running it twice changes nothing).
+2. **Insert the block** before the final `}` of the `http { }` section. If the marker is already there, it compares
+   the installed block (from its `>>>` line to its `<<<` line) with the file in the repo. If they are the same,
+   nothing changes; if they differ, the old block is replaced. That is how the CSP change above was rolled out.
+   Running it twice changes nothing (idempotent).
 3. **Test in a throwaway container:** it runs `nginx -t` (syntax and certificate check) on the *candidate* file using
    the proxy's own image, attached to the same network. The live proxy is not touched yet.
 4. **Back up** the live file as `nginx.proxy.conf.bak-orrery-<timestamp>`.
@@ -1373,9 +1389,12 @@ What happened when I ran `gh workflow run ci.yml --ref main` after enabling depl
 | ~0:30 | secrets | gitleaks scans ~350 commits → no leaks ✓ |
 | ~2–3 min | image | Docker build (cached layers), smoke test 19/19 ✓, Grype: no vulnerabilities ✓, push to ghcr.io, read the digest |
 | next | deploy | Waits for image **and** secrets, enters `production` |
-| ~10 s | → server | `ssh orrery-deploy@… pull <sha> <digest>`: the gateway pulls `ghcr.io/…@sha256:<digest>`, tags it, checks labels → `{"image": "pulled", …}` |
+| ~3 s | → server | `ssh orrery-deploy@… pull <sha> <digest>`: the gateway pulls `ghcr.io/…@sha256:<digest>`, tags it, checks labels → `{"image": "pulled", …}` |
 | | → server | `activate <sha>`: nothing running yet, so the target is **orrery-blue**. `docker compose up --wait` → healthy → in-container revision ✓ → 12 s wait → public check through the proxy ✓ → receipt written |
 | last | runner | `curl https://orrery.mohamedelkorchi.com/api/health` reports the commit ✓, `/` ✓, `/studio` ✓ → **job green** |
+
+The real first deploy (commit `b6f08b7`, 2026-11-30): test 38 s and secret scan 14 s (in parallel), image job
+2 min 16 s, deploy job **35 s** (pull 19:02:56, blue started 19:02:59, live and verified 19:03:15).
 
 From then on: **every `git push` to `main` repeats this table**, and the next deploy goes to **green**, then blue,
 and so on.
@@ -1521,6 +1540,7 @@ Then remove it completely with the commands at the end of `deploy/README.md`, wh
 | Deploy: `public check failed … previous release restored` | New version broke only behind the proxy | `gateway.log`, `docker logs` of the removed colour; the old version is live again |
 | Site shows **502 Bad Gateway** | No Orrery container running | `docker ps`; run `status`, then Rollback or redeploy |
 | Site shows Cloudflare error **521/522** | The server or proxy is unreachable | Is the proxy container up? `docker ps \| grep proxy` |
+| Browser console: `… violates the following Content Security Policy directive` | A script/connection from an origin the CSP does not allow (e.g. something Cloudflare injects) | Decide if it is wanted; if so, add that exact origin in `deploy/proxy/https.conf`, then `npm run server:setup -- --proxy https` |
 | Certificate expired | Renewal failed | `certbot renew --dry-run`, check the acme-challenge path still reaches Nginx |
 | Other sites broke after editing the proxy | (Should not happen: install.py checks and rolls back) | Restore the newest `nginx.proxy.conf.bak-orrery-*`, then reload the proxy |
 
