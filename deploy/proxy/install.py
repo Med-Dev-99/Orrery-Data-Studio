@@ -33,9 +33,17 @@ def run(cmd, check=True, **kw):
 
 
 def insert_block(conf: str, block: str, marker: str) -> str:
+    """Add the block, or replace the installed one (between its >>> and <<< markers) if the file changed."""
     if marker in conf:
-        print(f'already installed: {marker}')
-        return conf
+        start = conf.index(marker)
+        start = conf.rfind('\n', 0, start) + 1  # beginning of the marker's line
+        close = conf.index('<<<', conf.index('# <<< orrery', start)) + 3
+        close = conf.index('\n', close) + 1  # through the end of the closing marker's line
+        if conf[start:close] == block:
+            print(f'already installed: {marker}')
+            return conf
+        print(f'updating: {marker}')
+        return conf[:start] + block + conf[close:]
     end = conf.rstrip().rfind('}')  # closing brace of the http { } context
     if end == -1:
         sys.exit('unexpected proxy config: no closing brace')
