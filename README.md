@@ -2,7 +2,11 @@
 
 **Break your data platform before production does.**
 
+[![CI/CD](https://github.com/Med-Dev-99/Orrery-Data-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Med-Dev-99/Orrery-Data-Studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Live:** [orrery.mohamedelkorchi.com](https://orrery.mohamedelkorchi.com). The simulator runs in your browser and
+your designs stay there.
 
 Orrery is an architecture simulator for data engineers and data architects. You describe an architecture (or import the one you
 already run); Orrery simulates it under realistic traffic, incidents and growth, shows what breaks and what it
@@ -206,6 +210,13 @@ npm test            # 122 tests: physics, servers, products, analysis, codegen, 
 npm run typecheck   # TypeScript 7, strict
 npm run dev:web     # studio with hot reload (run `npm run serve` alongside for /api)
 ```
+
+## Deployment
+
+Every push to `main` is tested (typecheck, 122 tests, web build), secret-scanned, built into one Docker image,
+smoke-tested under production hardening, CVE-scanned, and deployed blue/green to the VPS behind
+[orrery.mohamedelkorchi.com](https://orrery.mohamedelkorchi.com), with automatic rollback if the new release does not
+serve its commit. Setup, operations and rollback: [deploy/README.md](deploy/README.md).
 
 ## License
 
