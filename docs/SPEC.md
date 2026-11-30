@@ -1,8 +1,8 @@
 # Architecture spec reference
 
-A spec is YAML (JSON Schema: `preflight schema`). Every behaviour model and parameter is listed by
-`preflight catalog`, every named product by `preflight catalog --products`, and either one in detail by
-`preflight catalog <type|product>`.
+A spec is YAML (JSON Schema: `orrery schema`). Every behaviour model and parameter is listed by
+`orrery catalog`, every named product by `orrery catalog --products`, and either one in detail by
+`orrery catalog <type|product>`.
 
 ```yaml
 version: 1
@@ -18,7 +18,7 @@ settings:
   tick: auto                       # or a duration
   seed: 42
   headroom: 80%                    # target max utilisation at peak
-  prices: { aws.s3.standard.gb_month: 0.021 }   # override any price key (preflight prices)
+  prices: { aws.s3.standard.gb_month: 0.021 }   # override any price key (orrery prices)
 
 components:
   <id>:                            # letters, digits, _ or -
@@ -110,7 +110,7 @@ or a **product** (320 of them: `aws.msk`, `confluent.standard`, `warpstream`, `a
   prices) or parameters taken from the price book (Snowflake Enterprise credit price). Override them with
   `settings.prices` like any other key;
 - a pricing note when the vendor's price list cannot be expressed exactly (shown in the studio and by
-  `preflight catalog <product>`).
+  `orrery catalog <product>`).
 
 Every type also accepts two universal pricing parameters: `platformFee` (fixed USD per month: subscriptions,
 licences, support) and `pricePerGb` (USD per GB received, for services that bill volume). Sources take neither;
