@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CircleCheck, CircleX, FileDown, SlidersHorizontal, Wand2 } from "lucide-react";
 import { toast } from "sonner";
-import { article30Register, dsarPlan, formatDuration, formatMoney, formatPct, lineage, runway, stringifyArchitecture, type FindingCategory } from "@preflight/core";
+import { article30Register, dsarPlan, formatDuration, formatMoney, formatPct, lineage, runway, stringifyArchitecture, type FindingCategory } from "@orrery/core";
 import { useStore } from "../store";
 import { download, SERIES } from "../ui";
 import { LineChart } from "../charts/LineChart";
