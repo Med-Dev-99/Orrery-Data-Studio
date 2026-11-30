@@ -1218,11 +1218,24 @@ Tells the app the original host name, client IP and that the visitor used HTTPS.
 same-origin check for `/api/agent` would see the wrong host.
 
 ```nginx
-            proxy_connect_timeout 5s;
+            proxy_connect_timeout 1s;
+            proxy_next_upstream error timeout;
             proxy_read_timeout 60s;
         }
 ```
-Give up connecting after 5 s, and on a silent app after 60 s.
+- `proxy_connect_timeout 1s`: give up connecting to an address after 1 s. Containers on the same host connect in
+  well under a millisecond, so 1 s only ever expires for a container that no longer exists.
+- `proxy_next_upstream error timeout`: if that happens, try the next address the name resolved to.
+- `proxy_read_timeout 60s`: give up on a silent app after 60 s.
+
+> **Why 1 s and not 5 s: measured, not guessed.** The first version used 5 s. During the first blue → green deploy, a
+> probe hit the site every second, and two requests failed right after the old colour stopped. The proxy log said
+> `upstream timed out (110: Operation timed out) while connecting to upstream … upstream: "http://172.20.0.6:4173/"`:
+> that was blue's address. Nginx still had it cached (the resolver keeps answers for 10 s), so it waited 5 s on a
+> container that was gone before trying green. With 1 s, the next deploy (green → blue) was probed **from the server
+> itself** every half second: **767 requests, 0 errors**; four requests right after the switch took about 1 s, all
+> others were instant. (Probing from the server removes the internet from the measurement. From a laptop, even with
+> no deploy running, about 2 in 60 requests timed out on the way, which says nothing about the server.)
 
 ```nginx
         location = /api/agent {
@@ -1505,7 +1518,10 @@ ssh -i ~/.ssh/orrery-ci -L 8080:localhost:8080 orrery-deploy@13.140.218.234 stat
 ```bash
 while true; do printf '%s ' "$(date +%T)"; curl -s https://orrery.mohamedelkorchi.com/api/health | grep -o '"revision":"[0-9a-f]\{7\}'; sleep 1; done
 ```
-Push. Observe: the revision changes from old to new **without a single failed line**.
+Push. Observe: the revision changes from old to new **without a single failed line**. For a few seconds both revisions
+alternate (both colours answer during the overlap), and one or two requests may take about 1 s (the proxy moving off
+the stopped colour). If you see an occasional failure *outside* the switch, it is your connection. Run the loop on the
+server with `--resolve orrery.mohamedelkorchi.com:443:127.0.0.1` to take the internet out of the test (section 10).
 
 **13. Roll back and forward.** Actions → Rollback → Run workflow. Check `/api/health` (old revision is back). Then
 Actions → CI/CD → Run workflow on `main` to redeploy the latest.
