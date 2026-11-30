@@ -1,4 +1,4 @@
-import { resolveTypeRef, type ArchitectureSpec } from "@preflight/core";
+import { resolveTypeRef, type ArchitectureSpec } from "@orrery/core";
 import { autoLayout, hostOfSpec, HOST_HEADER, HOST_PAD, isServerRef, NODE_H, NODE_W } from "../layout";
 import { FAMILY_COLORS } from "../ui";
 
