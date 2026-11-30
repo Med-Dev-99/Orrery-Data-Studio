@@ -39,7 +39,14 @@ ENV NODE_ENV=production \
     ORRERY_PORT=4173 \
     ORRERY_REVISION=${GIT_SHA}
 # The CLI runs TypeScript directly (no Node build step); tsx is the only dev tool kept, pinned to the lockfile version.
-RUN --mount=type=cache,target=/root/.npm npm install -g tsx@4.23.15 --no-audit --no-fund
+# npm and corepack are then removed: nothing at runtime uses them, and their bundled dependencies are the image's
+# only known-vulnerable npm packages. Debian security updates are applied on every build.
+RUN --mount=type=cache,target=/root/.npm npm install -g tsx@4.23.15 --no-audit --no-fund \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=node:node /app/package.json /app/package-lock.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
