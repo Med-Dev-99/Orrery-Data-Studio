@@ -24,7 +24,10 @@ export function logoFill(hex: string): string {
   return l < 0.04 || l > 0.8 ? "var(--foreground)" : hex.startsWith("#") ? hex : `#${hex}`;
 }
 
-/** Brand logo glyph (24×24 Simple Icons path) on a tinted tile. Shared by the studio and the landing page. */
+/** Full-colour logos carry their own colours (some with black parts): they sit on a light tile in both themes. */
+export const COLOR_LOGO_TILE = { background: "#fbfaf7", borderColor: "rgb(27 26 23 / 0.1)" };
+
+/** Single-colour mark or monogram on a tile tinted with the brand colour. Shared by the studio and the landing page. */
 export function logoTileStyle(hex: string): { background: string; borderColor: string } {
   const c = hex.startsWith("#") ? hex : `#${hex}`;
   const neutral = luminance(c) < 0.04 || luminance(c) > 0.8;
